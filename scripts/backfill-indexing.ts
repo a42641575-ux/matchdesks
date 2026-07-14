@@ -14,15 +14,20 @@ import { SITE_URL } from '../lib/constants';
 
 async function main() {
   const jobs = await prisma.job.findMany({
-    where: { status: 'ACTIVE' },
+    where: { status: 'ACTIVE', OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
     select: { slug: true },
     orderBy: { postedAt: 'desc' },
   });
   const urls = jobs.map((j) => `${SITE_URL}/jobs/${j.slug}`);
   console.log(`Backfill-indexing ${urls.length} ACTIVE job URLs from ${SITE_URL}`);
 
-  await notifyIndexNow(urls);
-  console.log('IndexNow: batch submitted.');
+  // IndexNow accepts up to ~10k URLs per request — chunk large inventories.
+  const INDEXNOW_CHUNK = 9000;
+  for (let i = 0; i < urls.length; i += INDEXNOW_CHUNK) {
+    const chunk = urls.slice(i, i + INDEXNOW_CHUNK);
+    await notifyIndexNow(chunk);
+    console.log(`IndexNow: submitted ${chunk.length} (offset ${i}).`);
+  }
 
   const googleCap = 200;
   const subset = urls.slice(0, googleCap);

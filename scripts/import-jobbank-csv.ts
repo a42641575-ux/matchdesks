@@ -1,10 +1,9 @@
 import 'dotenv/config';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
-import readline from 'node:readline';
-import { Prisma, type EmploymentType, type Province, type SalaryPeriod, type WorkArrangement } from '@prisma/client';
+import { Prisma, type EmploymentType, type JobStatus, type Province, type SalaryPeriod, type WorkArrangement } from '@prisma/client';
 import { prisma } from '../lib/db';
 import { slugify } from '../lib/format';
-import { generateJobRef } from '../lib/job-ref';
 
 // Job Bank Open Government CSV importer.
 //
@@ -15,21 +14,13 @@ import { generateJobRef } from '../lib/job-ref';
 //
 //   npm run import:jobbank -- /path/to/job-bank-open-data-all-job-postings-en-may2026.csv
 //
-// File format (verified against the may2026 English file):
-//   - Encoding: UTF-16 LE (must decode before parsing)
-//   - Delimiter: TAB (\t)
-//   - 65 columns, ~50k rows
-//   - "NA" string = null marker
-//   - Province is the full name ("Alberta"), not the code
-//   - Salary Per ∈ {Hour, Year, Month, Day, Bi-weekly, Week}
-//   - WIC Job Location Snapshot ID is unique per row (dedupe key)
+// Freshness: ACTIVE only when postedAt+30d is still in the future; otherwise EXPIRED.
+// Batched createMany for speed (~55k rows).
 //
 // Legal: Open Government Licence – Canada. Attribution is appended to each
-// imported job's description. Canonical is set to NULL (canonical-to-us) per
-// the post-2026-07-08 strategy — imported jobs earn Google for Jobs equity on
-// the MatchDesks domain.
+// imported job's description.
 
-// --- Value maps ---
+const BATCH_SIZE = 250;
 
 const PROVINCE_MAP: Record<string, Province> = {
   Alberta: 'AB',
@@ -49,19 +40,18 @@ const PROVINCE_MAP: Record<string, Province> = {
 };
 
 function mapProvince(raw: string): Province | null {
-  const code = PROVINCE_MAP[raw];
-  return code ?? null;
+  return PROVINCE_MAP[raw] ?? null;
 }
 
 function mapEmploymentType(raw: string): EmploymentType {
   const r = raw.toLowerCase();
   if (r.includes('full')) return 'FULL_TIME';
-  if (r.includes('part') && r.includes('leading')) return 'FULL_TIME'; // part→full = treat as full
+  if (r.includes('part') && r.includes('leading')) return 'FULL_TIME';
   if (r.includes('part')) return 'PART_TIME';
   if (r.includes('contract') || r.includes('temporary') || r.includes('term')) return 'CONTRACT';
   if (r.includes('intern') || r.includes('student') || r.includes('apprentice')) return 'INTERNSHIP';
   if (r.includes('seasonal')) return 'CONTRACT';
-  return 'FULL_TIME'; // safe default
+  return 'FULL_TIME';
 }
 
 function mapSalaryPeriod(raw: string): SalaryPeriod | null {
@@ -77,16 +67,14 @@ function mapSalaryPeriod(raw: string): SalaryPeriod | null {
     case 'monthly':
       return 'MONTHLY';
     default:
-      return null; // day/week/bi-weekly — normalize to yearly in toYearly()
+      return null;
   }
 }
 
-// Convert a salary amount to a yearly equivalent for the Day/Week/Bi-weekly cases
-// where we don't have a native SalaryPeriod. Used only when mapSalaryPeriod returns null.
 function toYearly(amount: number, per: string): number {
   switch (per.toLowerCase()) {
     case 'day':
-      return Math.round(amount * 260); // ~5 days/wk × 52 wks
+      return Math.round(amount * 260);
     case 'week':
       return Math.round(amount * 52);
     case 'bi-weekly':
@@ -100,8 +88,6 @@ function toYearly(amount: number, per: string): number {
   }
 }
 
-// Map a NOC21 code name to one of the 12 fixed MatchDesks categories.
-// Keyword-based heuristic. Falls back to 'administrative' if nothing matches.
 const NOC_CATEGORY_RULES: { test: RegExp; category: string }[] = [
   { test: /software|web developer|programmer|data scientist|it|computer|cybersecurity|network|database|systems|devop|cloud|developer/i, category: 'technology' },
   { test: /nurse|medical|health|physician|care|dental|pharmac|therap|clinical|patient|surgeon|psychiatr|labourer.*health|aide|orderly/i, category: 'healthcare' },
@@ -122,7 +108,7 @@ function inferCategory(jobTitle: string, nocName: string): string {
   for (const rule of NOC_CATEGORY_RULES) {
     if (rule.test.test(blob)) return rule.category;
   }
-  return 'administrative'; // safe fallback
+  return 'administrative';
 }
 
 function mapWorkArrangement(telework: string): WorkArrangement {
@@ -132,13 +118,17 @@ function mapWorkArrangement(telework: string): WorkArrangement {
   return 'ONSITE';
 }
 
-// --- CSV parsing ---
-
 function clean(v: string | undefined): string | null {
   if (v == null) return null;
-  const trimmed = v.trim();
+  const trimmed = v.trim().replace(/^\uFEFF/, '');
   if (!trimmed || trimmed === 'NA') return null;
   return trimmed;
+}
+
+/** Deterministic short public ref from WIC id (avoids per-row uniqueness roundtrips). */
+function refFromWic(wicId: string): string {
+  const digest = crypto.createHash('sha256').update(wicId).digest('hex').slice(0, 6).toUpperCase();
+  return `MD-JB${digest}`;
 }
 
 interface JobBankRow {
@@ -175,7 +165,6 @@ function mapRow(raw: Record<string, string>): JobBankRow | null {
   if (Number.isNaN(salaryMin as number)) salaryMin = null;
   if (Number.isNaN(salaryMax as number)) salaryMax = null;
 
-  // If SalaryPeriod is null (day/week/bi-weekly), normalize to YEARLY.
   if (!salaryPeriod && salaryMin != null && salaryPerRaw) {
     salaryMin = toYearly(salaryMin, salaryPerRaw);
     salaryMax = salaryMax != null ? toYearly(salaryMax, salaryPerRaw) : null;
@@ -208,18 +197,25 @@ function mapRow(raw: Record<string, string>): JobBankRow | null {
   };
 }
 
-// Synthesize a description from the available fields (the CSV has no description column).
 function buildDescription(row: JobBankRow): string {
   const lines: string[] = [];
   lines.push(`Position: ${row.title}`);
   if (row.nocName) lines.push(`Occupation: ${row.nocName}`);
   const locParts = [row.city, row.province].filter(Boolean);
   if (locParts.length) lines.push(`Location: ${locParts.join(', ')}`);
-  lines.push(`Employment: ${row.employmentType.replace('_', ' ').toLowerCase()}${row.workArrangement !== 'ONSITE' ? ` (${row.workArrangement.toLowerCase()})` : ''}`);
+  lines.push(
+    `Employment: ${row.employmentType.replace('_', ' ').toLowerCase()}${
+      row.workArrangement !== 'ONSITE' ? ` (${row.workArrangement.toLowerCase()})` : ''
+    }`,
+  );
   if (row.vacancyCount > 1) lines.push(`Openings: ${row.vacancyCount}`);
 
   if (row.salaryMin != null) {
-    const fmt = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).format;
+    const fmt = new Intl.NumberFormat('en-CA', {
+      style: 'currency',
+      currency: 'CAD',
+      maximumFractionDigits: 0,
+    }).format;
     const periodSuffix = row.salaryPeriod === 'HOURLY' ? '/hr' : row.salaryPeriod === 'MONTHLY' ? '/mo' : '/yr';
     if (row.salaryMax != null && row.salaryMax !== row.salaryMin) {
       lines.push(`Salary: ${fmt(row.salaryMin)} – ${fmt(row.salaryMax)}${periodSuffix}`);
@@ -229,11 +225,40 @@ function buildDescription(row: JobBankRow): string {
   }
 
   lines.push('');
-  lines.push('This listing was sourced from the Government of Canada Job Bank open data and republished under the Open Government Licence – Canada.');
+  lines.push(
+    'This listing was sourced from the Government of Canada Job Bank open data and republished under the Open Government Licence – Canada.',
+  );
   return lines.join('\n');
 }
 
-// --- Main import loop ---
+type JobCreateRow = {
+  title: string;
+  slug: string;
+  publicRef: string;
+  description: string;
+  companyId: string;
+  category: string;
+  employmentType: EmploymentType;
+  workArrangement: WorkArrangement;
+  city: string | null;
+  province: Province | null;
+  postalCode: string | null;
+  salaryMin: number | null;
+  salaryMax: number | null;
+  salaryPeriod: SalaryPeriod | null;
+  applyUrl: string;
+  source: 'FEED';
+  feedSourceUrl: string;
+  status: JobStatus;
+  postedAt: Date;
+  expiresAt: Date;
+};
+
+async function flushBatch(batch: JobCreateRow[]): Promise<number> {
+  if (batch.length === 0) return 0;
+  const result = await prisma.job.createMany({ data: batch, skipDuplicates: true });
+  return result.count;
+}
 
 async function main(): Promise<void> {
   const csvPath = process.argv[2];
@@ -243,25 +268,41 @@ async function main(): Promise<void> {
   }
 
   console.log(`Importing Job Bank CSV: ${csvPath}`);
+  const now = new Date();
 
-  // The Job Bank CSV is UTF-16 LE encoded. Decode to UTF-8 via TextDecoder,
-  // then parse tab-separated rows. We read the whole file into memory and
-  // decode in one pass (the largest files are ~50MB raw / ~25MB UTF-8).
+  const companyName = 'Government of Canada Job Bank';
+  const companySlug = slugify(companyName);
+  let company = await prisma.company.findUnique({ where: { slug: companySlug } });
+  if (!company) {
+    company = await prisma.company.create({ data: { name: companyName, slug: companySlug } });
+  }
+
+  console.log('Loading existing Job Bank feed URLs for dedupe...');
+  const existing = await prisma.job.findMany({
+    where: { feedSourceUrl: { startsWith: 'https://www.jobbank.gc.ca/' } },
+    select: { feedSourceUrl: true },
+  });
+  const existingUrls = new Set(existing.map((j) => j.feedSourceUrl).filter(Boolean) as string[]);
+  console.log(`  already imported: ${existingUrls.size}`);
+
   const buf = fs.readFileSync(csvPath);
   const utf8 = new TextDecoder('utf-16le').decode(buf);
   const lines = utf8.split(/\r?\n/);
 
   let headers: string[] | null = null;
   let created = 0;
+  let createdActive = 0;
+  let createdExpired = 0;
   let skippedDup = 0;
   let skippedInvalid = 0;
   let processed = 0;
+  const batch: JobCreateRow[] = [];
 
   for (const line of lines) {
     if (!line.trim()) continue;
     const cols = line.split('\t');
     if (!headers) {
-      headers = cols;
+      headers = cols.map((h) => h.replace(/^\uFEFF/, ''));
       continue;
     }
     const raw: Record<string, string> = {};
@@ -273,73 +314,60 @@ async function main(): Promise<void> {
     }
 
     processed++;
-    if (processed % 5000 === 0) console.log(`  processed ${processed}...`);
-
-    // Dedupe by feedSourceUrl = the Job Bank posting URL derived from WIC ID.
     const feedSourceUrl = `https://www.jobbank.gc.ca/jobsearch/jobsearch/${row.wicId}`;
-    const dup = await prisma.job.findFirst({ where: { feedSourceUrl }, select: { id: true } });
-    if (dup) {
+    if (existingUrls.has(feedSourceUrl)) {
       skippedDup++;
       continue;
     }
+    existingUrls.add(feedSourceUrl);
 
-    const category = inferCategory(row.title, row.nocName ?? '');
-    const companyName = 'Government of Canada Job Bank'; // CSV has no employer field
-    const companySlug = slugify(companyName);
-    let company = await prisma.company.findUnique({ where: { slug: companySlug } });
-    if (!company) {
-      company = await prisma.company.create({
-        data: { name: companyName, slug: companySlug },
-      });
-    }
-
-    const baseSlug = slugify(`${row.title}-${row.wicId}`);
-    let jobSlug = baseSlug;
-    let counter = 2;
-    while (await prisma.job.findUnique({ where: { slug: jobSlug }, select: { id: true } })) {
-      jobSlug = `${baseSlug}-${counter++}`;
-    }
-
-    const description = buildDescription(row);
-    const publicRef = await generateJobRef();
-    const postedAt = row.firstPosted ?? new Date();
+    const postedAt = row.firstPosted ?? now;
     const expiresAt = new Date(postedAt);
     expiresAt.setDate(expiresAt.getDate() + 30);
+    const status: JobStatus = expiresAt > now ? 'ACTIVE' : 'EXPIRED';
 
-    const data: Prisma.JobCreateInput = {
+    batch.push({
       title: row.title.slice(0, 120),
-      slug: jobSlug,
-      publicRef,
-      postedByEmail: null,
-      description,
-      company: { connect: { id: company.id } },
-      category,
+      slug: slugify(`${row.title}-${row.wicId}`).slice(0, 180),
+      publicRef: refFromWic(row.wicId),
+      description: buildDescription(row),
+      companyId: company.id,
+      category: inferCategory(row.title, row.nocName ?? ''),
       employmentType: row.employmentType,
       workArrangement: row.workArrangement,
       city: row.city,
       province: row.province,
-      streetAddress: null,
       postalCode: row.postalCode,
       salaryMin: row.salaryMin,
       salaryMax: row.salaryMax,
       salaryPeriod: row.salaryPeriod,
       applyUrl: feedSourceUrl,
-      applyEmail: null,
       source: 'FEED',
       feedSourceUrl,
-      canonicalUrl: null, // canonical-to-us (earns Google for Jobs equity)
-      status: 'ACTIVE',
+      status,
       postedAt,
       expiresAt,
-    };
+    });
 
-    await prisma.job.create({ data });
-    created++;
+    if (status === 'ACTIVE') createdActive++;
+    else createdExpired++;
+
+    if (batch.length >= BATCH_SIZE) {
+      const n = await flushBatch(batch);
+      created += n;
+      batch.length = 0;
+      console.log(`  flushed… created=${created} processed=${processed}`);
+    }
+  }
+
+  if (batch.length) {
+    const n = await flushBatch(batch);
+    created += n;
   }
 
   console.log('');
-  console.log(`Import complete.`);
-  console.log(`  created:        ${created}`);
+  console.log('Import complete.');
+  console.log(`  created:        ${created} (active rows prepared=${createdActive}, expired prepared=${createdExpired})`);
   console.log(`  skipped (dup):  ${skippedDup}`);
   console.log(`  skipped (bad):  ${skippedInvalid}`);
   console.log(`  total rows:     ${processed + skippedInvalid}`);
