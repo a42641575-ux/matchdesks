@@ -5,9 +5,13 @@ import { slugify } from '@/lib/format';
 import { BLOG_POSTS } from '@/lib/blog-posts';
 import { openJobWhere } from '@/lib/search';
 
+// Split sitemaps so Vercel can generate them without timing out / truncating.
+// Google allows up to 50k URLs per sitemap; keep chunks smaller for cold starts.
 export const revalidate = 3600;
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+const JOBS_PER_SITEMAP = 10000;
+
+function hubEntries(): MetadataRoute.Sitemap {
   const staticEntries: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, changeFrequency: 'daily', priority: 1 },
     { url: `${SITE_URL}/jobs`, changeFrequency: 'hourly', priority: 0.9 },
@@ -22,21 +26,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/terms`, changeFrequency: 'yearly', priority: 0.2 },
   ];
 
-  // Category hub pages: /category/[slug]
   const categoryHubEntries: MetadataRoute.Sitemap = CATEGORIES.map((category) => ({
     url: `${SITE_URL}/category/${category.slug}`,
     changeFrequency: 'daily' as const,
     priority: 0.7,
   }));
 
-  // Remote-per-category pages: /jobs/remote/[slug]
   const remoteCategoryEntries: MetadataRoute.Sitemap = CATEGORIES.map((category) => ({
     url: `${SITE_URL}/jobs/remote/${category.slug}`,
     changeFrequency: 'daily' as const,
     priority: 0.7,
   }));
 
-  // City landing pages: /jobs/[category]/[city]
   const cityLandingEntries: MetadataRoute.Sitemap = CATEGORIES.flatMap((category) =>
     MAJOR_CITIES.map((city) => ({
       url: `${SITE_URL}/jobs/${category.slug}/${slugify(city.city)}`,
@@ -45,7 +46,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   );
 
-  // Province landing pages: /jobs/[category]/in/[province]
   const provinceLandingEntries: MetadataRoute.Sitemap = CATEGORIES.flatMap((category) =>
     PROVINCES.map((p) => ({
       url: `${SITE_URL}/jobs/${category.slug}/in/${p.code.toLowerCase()}`,
@@ -54,7 +54,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   );
 
-  // Salary benchmark pages: /salaries/[category]/[city]
   const salaryEntries: MetadataRoute.Sitemap = CATEGORIES.flatMap((category) =>
     MAJOR_CITIES.map((city) => ({
       url: `${SITE_URL}/salaries/${category.slug}/${slugify(city.city)}`,
@@ -63,26 +62,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   );
 
-  // Blog posts: /blog/[slug]
   const blogEntries: MetadataRoute.Sitemap = BLOG_POSTS.map((post) => ({
     url: `${SITE_URL}/blog/${post.slug}`,
     lastModified: new Date(post.updated ?? post.date),
     changeFrequency: 'monthly' as const,
     priority: 0.6,
-  }));
-
-  const jobs = await prisma.job.findMany({
-    where: openJobWhere(),
-    select: { slug: true, updatedAt: true },
-    orderBy: { postedAt: 'desc' },
-    take: 50000,
-  });
-
-  const jobEntries: MetadataRoute.Sitemap = jobs.map((job) => ({
-    url: `${SITE_URL}/jobs/${job.slug}`,
-    lastModified: job.updatedAt,
-    changeFrequency: 'daily' as const,
-    priority: 0.8,
   }));
 
   return [
@@ -93,6 +77,37 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...provinceLandingEntries,
     ...salaryEntries,
     ...blogEntries,
-    ...jobEntries,
   ];
+}
+
+export async function generateSitemaps() {
+  const openCount = await prisma.job.count({ where: openJobWhere() });
+  const jobChunks = Math.max(1, Math.ceil(openCount / JOBS_PER_SITEMAP));
+  // id 0 = hubs/static; id 1..N = open job URL chunks
+  return [{ id: 0 }, ...Array.from({ length: jobChunks }, (_, i) => ({ id: i + 1 }))];
+}
+
+export default async function sitemap(props: {
+  id: Promise<string>;
+}): Promise<MetadataRoute.Sitemap> {
+  const id = Number(await props.id);
+  if (!Number.isFinite(id) || id < 0) return [];
+
+  if (id === 0) return hubEntries();
+
+  const page = id - 1;
+  const jobs = await prisma.job.findMany({
+    where: openJobWhere(),
+    select: { slug: true, updatedAt: true },
+    orderBy: [{ postedAt: 'desc' }, { id: 'asc' }],
+    skip: page * JOBS_PER_SITEMAP,
+    take: JOBS_PER_SITEMAP,
+  });
+
+  return jobs.map((job) => ({
+    url: `${SITE_URL}/jobs/${job.slug}`,
+    lastModified: job.updatedAt,
+    changeFrequency: 'daily' as const,
+    priority: 0.8,
+  }));
 }
