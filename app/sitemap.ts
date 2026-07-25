@@ -7,7 +7,7 @@ import { openJobWhere } from '@/lib/search';
 
 // Split sitemaps so Vercel can generate them without timing out / truncating.
 // Google allows up to 50k URLs per sitemap; keep chunks smaller for cold starts.
-export const revalidate = 3600;
+export const revalidate = 1800;
 
 const JOBS_PER_SITEMAP = 10000;
 

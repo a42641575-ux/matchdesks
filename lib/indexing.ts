@@ -12,6 +12,15 @@ import { SITE_URL } from './constants';
 
 export const INDEXNOW_KEY = '1f56910f087f4710b8dea01d178b20ae';
 
+/** Google Indexing API practical daily quota for most projects. */
+export const GOOGLE_INDEXING_DAILY_CAP = 200;
+
+export type GoogleIndexingResult = {
+  configured: boolean;
+  ok: number;
+  failed: number;
+};
+
 function hostOf(): string {
   try {
     return new URL(SITE_URL).host;
@@ -98,28 +107,56 @@ async function mintAccessToken(sa: ServiceAccount): Promise<string> {
   return data.access_token;
 }
 
+/** Submit many URLs with one minted token. Returns real success/fail counts. */
+export async function notifyGoogleIndexingBatch(
+  urls: string[],
+  type: 'URL_UPDATED' | 'URL_DELETED' = 'URL_UPDATED',
+): Promise<GoogleIndexingResult> {
+  if (urls.length === 0) return { configured: true, ok: 0, failed: 0 };
+  const sa = getServiceAccount();
+  if (!sa) return { configured: false, ok: 0, failed: 0 };
+
+  let token: string;
+  try {
+    token = await mintAccessToken(sa);
+  } catch (err) {
+    console.error('[indexing] Google token error:', err);
+    return { configured: true, ok: 0, failed: urls.length };
+  }
+
+  let ok = 0;
+  let failed = 0;
+  for (const url of urls) {
+    try {
+      const res = await fetch('https://indexing.googleapis.com/v3/urlNotifications:publish', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ url, type }),
+      });
+      if (res.ok) {
+        ok++;
+      } else {
+        failed++;
+        console.error(`[indexing] Google Indexing failed (${res.status}):`, await res.text());
+      }
+    } catch (err) {
+      failed++;
+      console.error('[indexing] Google Indexing error:', err);
+    }
+    // Light pacing to stay polite under quota.
+    await new Promise((r) => setTimeout(r, 80));
+  }
+  return { configured: true, ok, failed };
+}
+
 export async function notifyGoogleIndexing(
   url: string,
   type: 'URL_UPDATED' | 'URL_DELETED' = 'URL_UPDATED',
 ): Promise<void> {
-  const sa = getServiceAccount();
-  if (!sa) return; // not configured — skip silently
-  try {
-    const token = await mintAccessToken(sa);
-    const res = await fetch('https://indexing.googleapis.com/v3/urlNotifications:publish', {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ url, type }),
-    });
-    if (!res.ok) {
-      console.error(`[indexing] Google Indexing failed (${res.status}):`, await res.text());
-    }
-  } catch (err) {
-    console.error('[indexing] Google Indexing error:', err);
-  }
+  await notifyGoogleIndexingBatch([url], type);
 }
 
 // Convenience: ping both Google Indexing API and Bing IndexNow for one URL.
