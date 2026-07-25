@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { prisma } from '@/lib/db';
-import { CATEGORIES, MAJOR_CITIES, PROVINCES, SITE_URL } from '@/lib/constants';
+import { CATEGORIES, SITE_URL } from '@/lib/constants';
 import { slugify } from '@/lib/format';
 import { BLOG_POSTS } from '@/lib/blog-posts';
 import { openJobWhere } from '@/lib/search';
@@ -11,7 +11,7 @@ export const revalidate = 1800;
 
 const JOBS_PER_SITEMAP = 10000;
 
-function hubEntries(): MetadataRoute.Sitemap {
+async function hubEntries(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, changeFrequency: 'daily', priority: 1 },
     { url: `${SITE_URL}/jobs`, changeFrequency: 'hourly', priority: 0.9 },
@@ -38,29 +38,46 @@ function hubEntries(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  const cityLandingEntries: MetadataRoute.Sitemap = CATEGORIES.flatMap((category) =>
-    MAJOR_CITIES.map((city) => ({
-      url: `${SITE_URL}/jobs/${category.slug}/${slugify(city.city)}`,
+  // Only list location landings that actually have open jobs — empty
+  // category×city / category×province pages cause Google Soft 404s.
+  const [cityRows, provinceRows] = await Promise.all([
+    prisma.job.groupBy({
+      by: ['category', 'city'],
+      where: openJobWhere({ category: { not: null }, city: { not: null } }),
+      _count: { _all: true },
+    }),
+    prisma.job.groupBy({
+      by: ['category', 'province'],
+      where: openJobWhere({ category: { not: null }, province: { not: null } }),
+      _count: { _all: true },
+    }),
+  ]);
+
+  const knownCategory = new Set(CATEGORIES.map((c) => c.slug));
+
+  const cityLandingEntries: MetadataRoute.Sitemap = cityRows
+    .filter((r) => r.category && r.city && knownCategory.has(r.category) && r._count._all > 0)
+    .map((r) => ({
+      url: `${SITE_URL}/jobs/${r.category}/${slugify(r.city!)}`,
       changeFrequency: 'daily' as const,
       priority: 0.6,
-    })),
-  );
+    }));
 
-  const provinceLandingEntries: MetadataRoute.Sitemap = CATEGORIES.flatMap((category) =>
-    PROVINCES.map((p) => ({
-      url: `${SITE_URL}/jobs/${category.slug}/in/${p.code.toLowerCase()}`,
+  const provinceLandingEntries: MetadataRoute.Sitemap = provinceRows
+    .filter((r) => r.category && r.province && knownCategory.has(r.category) && r._count._all > 0)
+    .map((r) => ({
+      url: `${SITE_URL}/jobs/${r.category}/in/${r.province!.toLowerCase()}`,
       changeFrequency: 'daily' as const,
       priority: 0.6,
-    })),
-  );
+    }));
 
-  const salaryEntries: MetadataRoute.Sitemap = CATEGORIES.flatMap((category) =>
-    MAJOR_CITIES.map((city) => ({
-      url: `${SITE_URL}/salaries/${category.slug}/${slugify(city.city)}`,
+  const salaryEntries: MetadataRoute.Sitemap = cityRows
+    .filter((r) => r.category && r.city && knownCategory.has(r.category) && r._count._all > 0)
+    .map((r) => ({
+      url: `${SITE_URL}/salaries/${r.category}/${slugify(r.city!)}`,
       changeFrequency: 'weekly' as const,
       priority: 0.5,
-    })),
-  );
+    }));
 
   const blogEntries: MetadataRoute.Sitemap = BLOG_POSTS.map((post) => ({
     url: `${SITE_URL}/blog/${post.slug}`,

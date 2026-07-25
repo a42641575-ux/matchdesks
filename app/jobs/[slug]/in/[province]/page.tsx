@@ -27,7 +27,13 @@ export async function generateMetadata({ params }: ProvincePageProps): Promise<M
   const total = await countActiveJobs({ category: slug, province: prov.code });
   const title = `${category.label} jobs in ${prov.name} (${YEAR}) — ${total} open`;
   const description = `Browse ${total} ${category.label.toLowerCase()} jobs in ${prov.name}, Canada. Salaries, remote options, and new listings added daily on MatchDesks.`;
-  return { title, description, alternates: { canonical: `/jobs/${slug}/in/${province.toLowerCase()}` } };
+  return {
+    title,
+    description,
+    alternates: { canonical: `/jobs/${slug}/in/${province.toLowerCase()}` },
+    // Empty landings look like Soft 404s to Google — keep crawlable for links, don't index.
+    ...(total === 0 ? { robots: { index: false, follow: true } } : {}),
+  };
 }
 
 export default async function CategoryProvincePage({ params, searchParams }: ProvincePageProps) {

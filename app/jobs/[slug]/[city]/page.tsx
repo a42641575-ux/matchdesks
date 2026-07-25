@@ -47,6 +47,8 @@ export async function generateMetadata({ params }: CategoryCityPageProps): Promi
     title,
     description,
     alternates: { canonical: `/jobs/${categorySlug}/${citySlug}` },
+    // Empty landings look like Soft 404s to Google — keep crawlable for links, don't index.
+    ...(total === 0 ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
