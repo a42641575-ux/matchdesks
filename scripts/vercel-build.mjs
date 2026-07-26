@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import { ensureDirectUrl } from './ensure-direct-url.mjs';
 
-ensureDirectUrl();
+// migrate + next build need the real production DATABASE_URL from Vercel.
+ensureDirectUrl({ allowPlaceholder: false });
 
 function run(command, args) {
   const result = spawnSync(command, args, {

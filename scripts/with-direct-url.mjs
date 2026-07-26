@@ -1,7 +1,9 @@
 import { spawnSync } from 'node:child_process';
 import { ensureDirectUrl } from './ensure-direct-url.mjs';
 
-ensureDirectUrl();
+// prisma generate never opens a DB connection — allow placeholders if Vercel
+// hasn't injected DATABASE_URL yet during npm install / postinstall.
+ensureDirectUrl({ allowPlaceholder: true });
 
 const args = process.argv.slice(2);
 if (args.length === 0) process.exit(0);
