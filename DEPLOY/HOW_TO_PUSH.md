@@ -83,7 +83,8 @@ Set in: Vercel → MatchDesks → Settings → Environment Variables.
 
 | Variable | Purpose | Required? |
 |----------|---------|-----------|
-| `DATABASE_URL` | Postgres connection (Neon in prod) | ✅ yes |
+| `DATABASE_URL` | Neon **pooled** URL (`…-pooler…`) for the running app | ✅ yes |
+| `DIRECT_URL` | Neon **direct** URL (no `-pooler`) for `prisma migrate deploy` | ✅ yes (or builds hit P1002) |
 | `NEXT_PUBLIC_SITE_URL` | `https://matchdesks.com` — feeds canonical/sitemap/JSON-LD | ✅ yes |
 | `ADMIN_SECRET` | Gates `/admin` moderation login (HMAC'd cookie) | ✅ yes |
 | `CRON_SECRET` | Authorizes daily expiry cron (Vercel sends as Bearer) | ✅ yes (or cron is open) |

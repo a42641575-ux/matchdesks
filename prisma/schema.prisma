@@ -3,8 +3,11 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  // Pooled Neon URL for the app (…-pooler.… / ?pgbouncer=true).
+  url       = env("DATABASE_URL")
+  // Direct (non-pooler) Neon URL for prisma migrate — advisory locks fail on the pooler.
+  directUrl = env("DIRECT_URL")
 }
 
 enum Province {
