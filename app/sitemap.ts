@@ -40,15 +40,16 @@ async function hubEntries(): Promise<MetadataRoute.Sitemap> {
 
   // Only list location landings that actually have open jobs — empty
   // category×city / category×province pages cause Google Soft 404s.
+  // `category` is required on Job; only city/province are nullable.
   const [cityRows, provinceRows] = await Promise.all([
     prisma.job.groupBy({
       by: ['category', 'city'],
-      where: openJobWhere({ category: { not: null }, city: { not: null } }),
+      where: openJobWhere({ city: { not: null } }),
       _count: { _all: true },
     }),
     prisma.job.groupBy({
       by: ['category', 'province'],
-      where: openJobWhere({ category: { not: null }, province: { not: null } }),
+      where: openJobWhere({ province: { not: null } }),
       _count: { _all: true },
     }),
   ]);
