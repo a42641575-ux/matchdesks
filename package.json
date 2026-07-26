@@ -4,11 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "vercel-build": "prisma migrate deploy && next build",
+    "vercel-build": "node scripts/vercel-build.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "prisma generate",
+    "postinstall": "node scripts/with-direct-url.mjs npx prisma generate",
     "db:seed": "tsx prisma/seed.ts",
     "db:seed-feed": "tsx prisma/seed-feed.ts",
     "db:migrate": "prisma migrate dev",
