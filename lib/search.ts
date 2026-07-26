@@ -69,7 +69,19 @@ async function getFullTextRankedIds(q: string): Promise<string[] | null> {
 export async function searchJobs(params: JobSearchParams): Promise<JobSearchResult> {
   const page = Math.max(1, params.page ?? 1);
   const pageSize = JOBS_PAGE_SIZE;
+  try {
+    return await searchJobsUnsafe(params, page, pageSize);
+  } catch (err) {
+    console.error('[search] searchJobs failed (DB unreachable?):', err);
+    return { jobs: [], total: 0, page, pageSize, totalPages: 1 };
+  }
+}
 
+async function searchJobsUnsafe(
+  params: JobSearchParams,
+  page: number,
+  pageSize: number,
+): Promise<JobSearchResult> {
   const andConditions: Prisma.JobWhereInput[] = [openJobWhere()];
 
   if (params.category) andConditions.push({ category: params.category });
@@ -141,16 +153,26 @@ export async function searchJobs(params: JobSearchParams): Promise<JobSearchResu
 }
 
 export async function getFeaturedJobs(limit = 6): Promise<JobWithCompany[]> {
-  return prisma.job.findMany({
-    where: openJobWhere(),
-    include: { company: true },
-    orderBy: { postedAt: 'desc' },
-    take: limit,
-  });
+  try {
+    return await prisma.job.findMany({
+      where: openJobWhere(),
+      include: { company: true },
+      orderBy: { postedAt: 'desc' },
+      take: limit,
+    });
+  } catch (err) {
+    console.error('[search] getFeaturedJobs failed (DB unreachable?):', err);
+    return [];
+  }
 }
 
 export async function getJobBySlug(slug: string): Promise<JobWithCompany | null> {
-  return prisma.job.findUnique({ where: { slug }, include: { company: true } });
+  try {
+    return await prisma.job.findUnique({ where: { slug }, include: { company: true } });
+  } catch (err) {
+    console.error('[search] getJobBySlug failed (DB unreachable?):', err);
+    return null;
+  }
 }
 
 /**
@@ -162,21 +184,36 @@ export async function getJobBySlug(slug: string): Promise<JobWithCompany | null>
 export async function getJobByPublicRef(ref: string): Promise<JobWithCompany | null> {
   const normalized = ref.trim().toUpperCase();
   if (!normalized) return null;
-  return prisma.job.findUnique({ where: { publicRef: normalized }, include: { company: true } });
+  try {
+    return await prisma.job.findUnique({ where: { publicRef: normalized }, include: { company: true } });
+  } catch (err) {
+    console.error('[search] getJobByPublicRef failed (DB unreachable?):', err);
+    return null;
+  }
 }
 
 export async function getRelatedJobs(job: JobWithCompany, limit = 4): Promise<JobWithCompany[]> {
-  return prisma.job.findMany({
-    where: openJobWhere({
-      id: { not: job.id },
-      OR: [{ category: job.category }, { companyId: job.companyId }],
-    }),
-    include: { company: true },
-    orderBy: { postedAt: 'desc' },
-    take: limit,
-  });
+  try {
+    return await prisma.job.findMany({
+      where: openJobWhere({
+        id: { not: job.id },
+        OR: [{ category: job.category }, { companyId: job.companyId }],
+      }),
+      include: { company: true },
+      orderBy: { postedAt: 'desc' },
+      take: limit,
+    });
+  } catch (err) {
+    console.error('[search] getRelatedJobs failed (DB unreachable?):', err);
+    return [];
+  }
 }
 
 export async function countActiveJobs(): Promise<number> {
-  return prisma.job.count({ where: openJobWhere() });
+  try {
+    return await prisma.job.count({ where: openJobWhere() });
+  } catch (err) {
+    console.error('[search] countActiveJobs failed (DB unreachable?):', err);
+    return 0;
+  }
 }
