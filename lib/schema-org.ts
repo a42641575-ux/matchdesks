@@ -1,4 +1,5 @@
 import type { JobWithCompany } from './search';
+import { jobDetailContent } from './content';
 
 const EMPLOYMENT_TYPE_SCHEMA_MAP: Record<string, string> = {
   FULL_TIME: 'FULL_TIME',
@@ -13,13 +14,28 @@ const SALARY_UNIT_MAP: Record<string, string> = {
   YEARLY: 'YEAR',
 };
 
+// Thin/duplicate-content heuristic. Job Bank bulk imports and any posting with
+// a short description get an enriched intro prepended to the JSON-LD
+// description so Google's JobPosting parser sees substantive, unique content.
+function isThinJob(job: JobWithCompany): boolean {
+  const isJobBankBulk = !!job.feedSourceUrl && job.feedSourceUrl.includes('jobbank.gc.ca');
+  const wordCount = job.description.trim().split(/\s+/).length;
+  return isJobBankBulk || wordCount < 150;
+}
+
 /** Builds a Google-for-Jobs-compatible JobPosting JSON-LD object. */
 export function buildJobPostingJsonLd(job: JobWithCompany, siteUrl: string): Record<string, unknown> {
+  // Enrich the JSON-LD description for thin/bulk jobs so Google sees unique
+  // content. CSV-imported jobs (real employer prose) keep their description as-is.
+  const enrichedDescription = isThinJob(job)
+    ? `${jobDetailContent(job).intro}\n\n${job.description}`
+    : job.description;
+
   const jsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org/',
     '@type': 'JobPosting',
     title: job.title,
-    description: job.description,
+    description: enrichedDescription,
     identifier: {
       '@type': 'PropertyValue',
       name: job.company.name,

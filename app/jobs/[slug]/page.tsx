@@ -7,6 +7,7 @@ import { JsonLd } from '@/components/JsonLd';
 import { CATEGORIES, categoryLabel, employmentTypeLabel, provinceName, SITE_URL, workArrangementLabel } from '@/lib/constants';
 import { formatDateLong, formatLocation, formatSalary, slugify } from '@/lib/format';
 import { buildJobPostingJsonLd, buildBreadcrumbLd, buildFaqLd } from '@/lib/schema-org';
+import { jobDetailContent } from '@/lib/content';
 import { getJobBySlug, getRelatedJobs, type JobWithCompany } from '@/lib/search';
 import { ReportJobButton } from './ReportJobButton';
 
@@ -81,6 +82,25 @@ export default async function JobDetailPage({ params }: JobPageProps) {
   const [relatedJobs] = await Promise.all([getRelatedJobs(job)]);
   const jsonLd = buildJobPostingJsonLd(job, SITE_URL);
   const daysLeft = daysUntilExpiry(job.expiresAt);
+  const content = jobDetailContent(job);
+  const faqs = [
+    {
+      question: `How much does ${job.title} at ${job.company.name} pay?`,
+      answer:
+        job.salaryMin != null && job.salaryMax != null
+          ? `The listed salary range is $${job.salaryMin.toLocaleString()}–$${job.salaryMax.toLocaleString()} ${job.salaryPeriod ?? ''}.`
+          : job.compensationText ?? 'See the posting for compensation details.',
+    },
+    {
+      question: `Is the ${job.title} role at ${job.company.name} remote?`,
+      answer:
+        job.workArrangement === 'REMOTE'
+          ? 'Yes — this role is fully remote.'
+          : job.workArrangement === 'HYBRID'
+            ? 'This role is hybrid (a mix of on-site and remote).'
+            : `This role is on-site${job.city ? ` in ${job.city}` : ''}.`,
+    },
+  ];
 
   const applyHref =
     job.applyUrl ?? (job.applyEmail ? `mailto:${job.applyEmail}?subject=${encodeURIComponent(`Application: ${job.title}`)}` : undefined);
@@ -100,24 +120,7 @@ export default async function JobDetailPage({ params }: JobPageProps) {
         ...(job.city ? [{ name: job.city, url: `${SITE_URL}/jobs/${job.category}/${slugify(job.city)}` }] : []),
         { name: job.title, url: `${SITE_URL}/jobs/${job.slug}` },
       ])} />
-      <JsonLd data={buildFaqLd([
-        {
-          question: `How much does ${job.title} at ${job.company.name} pay?`,
-          answer:
-            job.salaryMin != null && job.salaryMax != null
-              ? `The listed salary range is $${job.salaryMin.toLocaleString()}–$${job.salaryMax.toLocaleString()} ${job.salaryPeriod ?? ''}.`
-              : job.compensationText ?? 'See the posting for compensation details.',
-        },
-        {
-          question: `Is the ${job.title} role at ${job.company.name} remote?`,
-          answer:
-            job.workArrangement === 'REMOTE'
-              ? 'Yes — this role is fully remote.'
-              : job.workArrangement === 'HYBRID'
-                ? 'This role is hybrid (a mix of on-site and remote).'
-                : `This role is on-site${job.city ? ` in ${job.city}` : ''}.`,
-        },
-      ])} />
+      <JsonLd data={buildFaqLd(faqs)} />
 
       <Link href="/jobs" className="text-sm font-medium text-gray-500 hover:text-red-600">
         ← Back to all jobs
@@ -190,7 +193,9 @@ export default async function JobDetailPage({ params }: JobPageProps) {
 
         <hr className="my-8 border-gray-100" />
 
-        <div className="whitespace-pre-line text-sm leading-relaxed text-gray-700">{job.description}</div>
+        <p className="text-sm leading-relaxed text-gray-700">{content.intro}</p>
+
+        <div className="mt-6 whitespace-pre-line text-sm leading-relaxed text-gray-700">{job.description}</div>
       </div>
 
       <div className="mt-6 rounded-xl border border-gray-200 bg-white p-6">
@@ -201,6 +206,23 @@ export default async function JobDetailPage({ params }: JobPageProps) {
             'Canada'}
         </p>
       </div>
+
+      <div className="mt-6 rounded-xl border border-gray-200 bg-white p-6">
+        <h2 className="text-base font-semibold text-gray-900">About this role</h2>
+        <p className="mt-2 text-sm leading-relaxed text-gray-600">{content.about}</p>
+      </div>
+
+      <section className="mt-8">
+        <h2 className="text-base font-semibold text-gray-900">Frequently asked questions</h2>
+        <div className="mt-3 space-y-4">
+          {faqs.map((f) => (
+            <div key={f.question}>
+              <h3 className="text-sm font-semibold text-gray-900">{f.question}</h3>
+              <p className="mt-1 text-sm text-gray-600">{f.answer}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {relatedJobs.length > 0 && (
         <div className="mt-10">
