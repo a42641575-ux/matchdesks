@@ -7,10 +7,83 @@ import { openJobWhere } from '@/lib/search';
 
 // Single sitemap.xml (Google expects this URL). Cap job URLs under Google's 50k limit.
 // If Neon is unreachable (quota / idle), fall back to static hubs so builds/runtime don't 500.
+//
+// CACHING: the DB-derived URLs are computed once and cached in-memory for up to
+// CACHE_TTL_MS. This is critical for keeping Neon transfer costs down — without it,
+// every sitemap fetch (Google/Bing crawl frequently) re-runs 3 heavy queries and
+// re-transfers thousands of rows. Cache survives across requests within a warm
+// instance; on cold starts it rebuilds.
 export const revalidate = 1800;
 export const dynamic = 'force-dynamic';
 
 const MAX_JOB_URLS = 45000;
+const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+
+let cachedEntries: MetadataRoute.Sitemap | null = null;
+let cachedAt = 0;
+
+async function fetchDbEntries(): Promise<MetadataRoute.Sitemap> {
+  const now = Date.now();
+  if (cachedEntries && now - cachedAt < CACHE_TTL_MS) {
+    return cachedEntries;
+  }
+
+  const [cityRows, provinceRows, jobs] = await Promise.all([
+    prisma.job.groupBy({
+      by: ['category', 'city'],
+      where: openJobWhere({ city: { not: null } }),
+      _count: { _all: true },
+    }),
+    prisma.job.groupBy({
+      by: ['category', 'province'],
+      where: openJobWhere({ province: { not: null } }),
+      _count: { _all: true },
+    }),
+    prisma.job.findMany({
+      where: openJobWhere(),
+      select: { slug: true },
+      orderBy: [{ postedAt: 'desc' }, { id: 'asc' }],
+      take: MAX_JOB_URLS,
+    }),
+  ]);
+
+  const knownCategory = new Set(CATEGORIES.map((c) => c.slug));
+
+  const cityLandingEntries: MetadataRoute.Sitemap = cityRows
+    .filter((r) => r.category && r.city && knownCategory.has(r.category) && r._count._all > 0)
+    .map((r) => ({
+      url: `${SITE_URL}/jobs/${r.category}/${slugify(r.city!)}`,
+      changeFrequency: 'daily' as const,
+      priority: 0.6,
+    }));
+
+  const provinceLandingEntries: MetadataRoute.Sitemap = provinceRows
+    .filter((r) => r.category && r.province && knownCategory.has(r.category) && r._count._all > 0)
+    .map((r) => ({
+      url: `${SITE_URL}/jobs/${r.category}/in/${r.province!.toLowerCase()}`,
+      changeFrequency: 'daily' as const,
+      priority: 0.6,
+    }));
+
+  const salaryEntries: MetadataRoute.Sitemap = cityRows
+    .filter((r) => r.category && r.city && knownCategory.has(r.category) && r._count._all > 0)
+    .map((r) => ({
+      url: `${SITE_URL}/salaries/${r.category}/${slugify(r.city!)}`,
+      changeFrequency: 'weekly' as const,
+      priority: 0.5,
+    }));
+
+  const jobEntries: MetadataRoute.Sitemap = jobs.map((job) => ({
+    url: `${SITE_URL}/jobs/${job.slug}`,
+    changeFrequency: 'daily' as const,
+    priority: 0.8,
+  }));
+
+  const result = [...cityLandingEntries, ...provinceLandingEntries, ...salaryEntries, ...jobEntries];
+  cachedEntries = result;
+  cachedAt = now;
+  return result;
+}
 
 function staticHubEntries(): MetadataRoute.Sitemap {
   return [
@@ -48,65 +121,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = staticHubEntries();
 
   try {
-    const [cityRows, provinceRows, jobs] = await Promise.all([
-      prisma.job.groupBy({
-        by: ['category', 'city'],
-        where: openJobWhere({ city: { not: null } }),
-        _count: { _all: true },
-      }),
-      prisma.job.groupBy({
-        by: ['category', 'province'],
-        where: openJobWhere({ province: { not: null } }),
-        _count: { _all: true },
-      }),
-      prisma.job.findMany({
-        where: openJobWhere(),
-        select: { slug: true, updatedAt: true },
-        orderBy: [{ postedAt: 'desc' }, { id: 'asc' }],
-        take: MAX_JOB_URLS,
-      }),
-    ]);
-
-    const knownCategory = new Set(CATEGORIES.map((c) => c.slug));
-
-    const cityLandingEntries: MetadataRoute.Sitemap = cityRows
-      .filter((r) => r.category && r.city && knownCategory.has(r.category) && r._count._all > 0)
-      .map((r) => ({
-        url: `${SITE_URL}/jobs/${r.category}/${slugify(r.city!)}`,
-        changeFrequency: 'daily' as const,
-        priority: 0.6,
-      }));
-
-    const provinceLandingEntries: MetadataRoute.Sitemap = provinceRows
-      .filter((r) => r.category && r.province && knownCategory.has(r.category) && r._count._all > 0)
-      .map((r) => ({
-        url: `${SITE_URL}/jobs/${r.category}/in/${r.province!.toLowerCase()}`,
-        changeFrequency: 'daily' as const,
-        priority: 0.6,
-      }));
-
-    const salaryEntries: MetadataRoute.Sitemap = cityRows
-      .filter((r) => r.category && r.city && knownCategory.has(r.category) && r._count._all > 0)
-      .map((r) => ({
-        url: `${SITE_URL}/salaries/${r.category}/${slugify(r.city!)}`,
-        changeFrequency: 'weekly' as const,
-        priority: 0.5,
-      }));
-
-    const jobEntries: MetadataRoute.Sitemap = jobs.map((job) => ({
-      url: `${SITE_URL}/jobs/${job.slug}`,
-      lastModified: job.updatedAt,
-      changeFrequency: 'daily' as const,
-      priority: 0.8,
-    }));
-
-    return [
-      ...base,
-      ...cityLandingEntries,
-      ...provinceLandingEntries,
-      ...salaryEntries,
-      ...jobEntries,
-    ];
+    const dbEntries = await fetchDbEntries();
+    return [...base, ...dbEntries];
   } catch (err) {
     console.error('[sitemap] DB lookup failed; serving static hubs only:', err);
     return base;
