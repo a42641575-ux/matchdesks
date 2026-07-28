@@ -42,7 +42,18 @@ export async function GET(req: Request): Promise<Response> {
   });
   const urls = jobs.map((j) => `${SITE_URL}/jobs/${j.slug}`);
 
-  await notifyIndexNow(urls);
+  // Submit to IndexNow in small chunks (10 URLs each, ~1s apart) instead of
+  // one big batch POST. Bing Webmaster Tools flags large batches as a cause
+  // of indexing delays; chunked submission is the recommended streaming pattern.
+  const CHUNK_SIZE = 10;
+  for (let i = 0; i < urls.length; i += CHUNK_SIZE) {
+    const chunk = urls.slice(i, i + CHUNK_SIZE);
+    await notifyIndexNow(chunk);
+    if (i + CHUNK_SIZE < urls.length) {
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+  }
+
   const google = await notifyGoogleIndexingBatch(urls, 'URL_UPDATED');
 
   return NextResponse.json({
@@ -50,7 +61,7 @@ export async function GET(req: Request): Promise<Response> {
     page,
     pages,
     batchSize: urls.length,
-    indexNow: urls.length,
+    indexNowChunks: Math.ceil(urls.length / CHUNK_SIZE),
     google,
   });
 }
