@@ -4,6 +4,16 @@ import { PrismaClient, type EmploymentType, type Province, type SalaryPeriod, ty
 
 const prisma = new PrismaClient();
 
+// SAFETY GUARD: the seed creates 14 fake demo companies with .example.com
+// websites. These must NEVER be seeded into production — they violate Google
+// for Jobs policy (fake employers, non-functioning apply URLs). The seed only
+// runs against local dev databases (localhost / .db.) and aborts otherwise.
+if (process.env.NODE_ENV === 'production' || (process.env.DATABASE_URL ?? '').includes('neon.tech')) {
+  console.warn('⚠️  Seed aborted: refusing to seed demo data into a non-local database.');
+  console.warn('    Demo companies (.example.com) are for local development only.');
+  process.exit(0);
+}
+
 const REF_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function makeJobRef(): string {
   const bytes = crypto.randomBytes(6);
