@@ -102,8 +102,15 @@ export default async function JobDetailPage({ params }: JobPageProps) {
     },
   ];
 
-  const applyHref =
-    job.applyUrl ?? (job.applyEmail ? `mailto:${job.applyEmail}?subject=${encodeURIComponent(`Application: ${job.title}`)}` : undefined);
+  // Job Bank bulk imports use a fabricated apply URL (WIC ID doesn't map to a
+  // real posting). Hide the broken "Apply now" button for those and show a
+  // note pointing candidates to Job Bank search instead — avoids a Google for
+  // Jobs policy violation (non-functioning apply path) while keeping the
+  // listing indexable as a content-rich page.
+  const isJobBankFabricated = !!job.applyUrl && job.applyUrl.includes('jobbank.gc.ca/jobsearch/jobsearch/');
+  const applyHref = isJobBankFabricated
+    ? undefined
+    : job.applyUrl ?? (job.applyEmail ? `mailto:${job.applyEmail}?subject=${encodeURIComponent(`Application: ${job.title}`)}` : undefined);
 
   const categoryHref =
     CATEGORIES.some((c) => c.slug === job.category) && job.city
@@ -186,6 +193,16 @@ export default async function JobDetailPage({ params }: JobPageProps) {
               className="rounded-md bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
             >
               Apply now
+            </a>
+          )}
+          {isJobBankFabricated && (
+            <a
+              href={`https://www.jobbank.gc.ca/jobsearch/jobsearch?searchstring=${encodeURIComponent(job.title)}${job.city ? `&locationstring=${encodeURIComponent(job.city)}` : ''}`}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="rounded-md border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            >
+              Search for this role on Job Bank →
             </a>
           )}
           <ReportJobButton jobId={job.id} jobTitle={job.title} />

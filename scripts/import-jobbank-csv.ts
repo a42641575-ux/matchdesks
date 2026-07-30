@@ -5,6 +5,19 @@ import { Prisma, type EmploymentType, type JobStatus, type Province, type Salary
 import { prisma } from '../lib/db';
 import { slugify } from '../lib/format';
 
+// SAFETY GUARD: the Job Bank importer creates jobs with fabricated apply URLs
+// (the WIC ID does NOT map to a real posting URL) and a single umbrella
+// employer ("Government of Canada Job Bank"). The apply URL is therefore
+// non-functioning — a Google for Jobs policy risk. Do NOT re-run this against
+// production without first fixing the apply URL mapping (currently unfixable
+// because the OGD CSV has no real posting URL field).
+if (process.env.NODE_ENV === 'production' || (process.env.DATABASE_URL ?? '').includes('neon.tech')) {
+  console.error('⚠️  Job Bank import aborted: refusing to import against a non-local database.');
+  console.error('    The WIC ID does not map to a functioning apply URL (Google for Jobs policy risk).');
+  console.error('    Use the CSV importer (import:csv) for real employer data instead.');
+  process.exit(1);
+}
+
 // Job Bank Open Government CSV importer.
 //
 // Parses the monthly Job Bank OGD dump (Open Government Licence – Canada) and
