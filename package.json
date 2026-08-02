@@ -15,6 +15,9 @@
     "db:studio": "prisma studio",
     "index:backfill": "tsx scripts/backfill-indexing.ts",
     "canonical:flip": "tsx scripts/flip-canonical.ts",
+    "collect:jobs:batch2": "tsx scripts/collect-jobs-batch2.ts",
+    "export:jobs:batch2": "tsx scripts/export-jobs-batch2.ts",
+    "validate:jobs:batch2": "tsx scripts/validate-jobs-batch2.ts",
     "import:jobbank": "tsx scripts/import-jobbank-csv.ts",
     "import:csv": "tsx scripts/import-csv.ts"
   },

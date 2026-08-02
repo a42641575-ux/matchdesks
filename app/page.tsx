@@ -5,7 +5,7 @@ import { RefLookup } from '@/components/RefLookup';
 import { CATEGORIES, MAJOR_CITIES, SITE_TAGLINE, SITE_URL } from '@/lib/constants';
 import { countActiveJobs, getFeaturedJobs } from '@/lib/search';
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const count = await countActiveJobs();

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     'Search jobs across every Canadian province and territory. Filter by category, city, salary, employment type, and more.',
 };
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 interface JobsPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

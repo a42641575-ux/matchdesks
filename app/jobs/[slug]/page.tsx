@@ -11,7 +11,7 @@ import { jobDetailContent } from '@/lib/content';
 import { getJobBySlug, getRelatedJobs, type JobWithCompany } from '@/lib/search';
 import { ReportJobButton } from './ReportJobButton';
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 interface JobPageProps {
   params: Promise<{ slug: string }>;

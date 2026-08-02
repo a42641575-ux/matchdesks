@@ -13,8 +13,7 @@ import { openJobWhere } from '@/lib/search';
 // every sitemap fetch (Google/Bing crawl frequently) re-runs 3 heavy queries and
 // re-transfers thousands of rows. Cache survives across requests within a warm
 // instance; on cold starts it rebuilds.
-export const revalidate = 1800;
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 const MAX_JOB_URLS = 45000;
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour

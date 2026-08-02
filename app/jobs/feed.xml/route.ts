@@ -2,11 +2,9 @@ import { prisma } from '@/lib/db';
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/constants';
 import { formatSalary } from '@/lib/format';
 
-// Dynamic route handler: the feed is generated per-request and cached at the edge
-// via the cache-control header below. Avoids build-time DB queries (the Vercel
-// build environment may not have DB access, which previously broke deploys).
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+// Cached route handler: the feed regenerates every 6 hours instead of on
+// every request. Drastically reduces CPU usage vs force-dynamic.
+export const revalidate = 21600;
 
 function escapeXml(s: string): string {
   return s
