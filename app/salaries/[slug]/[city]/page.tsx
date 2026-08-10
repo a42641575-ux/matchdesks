@@ -10,8 +10,13 @@ import { searchJobs } from '@/lib/search';
 import { countActiveJobs, salaryStats } from '@/lib/seo';
 import { buildBreadcrumbLd, buildFaqLd } from '@/lib/schema-org';
 import { salaryPageContent } from '@/lib/content';
+import { getCategoryCityStaticParams, ISR_REVALIDATE_SECONDS } from '@/lib/isr-static-params';
 
-export const revalidate = 3600;
+export const revalidate = ISR_REVALIDATE_SECONDS;
+
+export async function generateStaticParams() {
+  return getCategoryCityStaticParams();
+}
 
 interface SalaryPageProps {
   params: Promise<{ slug: string; city: string }>;

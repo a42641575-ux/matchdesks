@@ -9,12 +9,16 @@ import { searchJobs } from '@/lib/search';
 import { citiesInCategory, countActiveJobs, provincesInCategory, salaryStats } from '@/lib/seo';
 import { buildBreadcrumbLd, buildFaqLd } from '@/lib/schema-org';
 import { provinceLandingContent } from '@/lib/content';
+import { getCategoryProvinceStaticParams, ISR_REVALIDATE_SECONDS } from '@/lib/isr-static-params';
 
-export const revalidate = 3600;
+export const revalidate = ISR_REVALIDATE_SECONDS;
+
+export async function generateStaticParams() {
+  return getCategoryProvinceStaticParams();
+}
 
 interface ProvincePageProps {
   params: Promise<{ slug: string; province: string }>;
-  searchParams: Promise<{ page?: string }>;
 }
 
 const YEAR = new Date().getFullYear();
@@ -36,14 +40,13 @@ export async function generateMetadata({ params }: ProvincePageProps): Promise<M
   };
 }
 
-export default async function CategoryProvincePage({ params, searchParams }: ProvincePageProps) {
+export default async function CategoryProvincePage({ params }: ProvincePageProps) {
   const { slug, province } = await params;
   const category = CATEGORIES.find((c) => c.slug === slug);
   const prov = PROVINCES.find((p) => p.code === province.toUpperCase());
   if (!category || !prov) notFound();
 
-  const sp = await searchParams;
-  const page = sp.page ? Math.max(1, Number(sp.page) || 1) : 1;
+  const page = 1;
   const result = await searchJobs({ category: slug, province: prov.code, page });
   const stats = await salaryStats({ category: slug, province: prov.code });
   const cities = (await citiesInCategory(slug)).filter((c) => c.province === prov.code);

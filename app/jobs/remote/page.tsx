@@ -7,12 +7,9 @@ import { CATEGORIES, SITE_URL } from '@/lib/constants';
 import { searchJobs } from '@/lib/search';
 import { countActiveJobs } from '@/lib/seo';
 import { buildBreadcrumbLd, buildFaqLd } from '@/lib/schema-org';
+import { ISR_REVALIDATE_SECONDS } from '@/lib/isr-static-params';
 
-export const revalidate = 3600;
-
-interface RemotePageProps {
-  searchParams: Promise<{ page?: string }>;
-}
+export const revalidate = ISR_REVALIDATE_SECONDS;
 
 const YEAR = new Date().getFullYear();
 
@@ -23,9 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title, description, alternates: { canonical: `/jobs/remote` } };
 }
 
-export default async function RemoteJobsPage({ searchParams }: RemotePageProps) {
-  const sp = await searchParams;
-  const page = sp.page ? Math.max(1, Number(sp.page) || 1) : 1;
+export default async function RemoteJobsPage() {
+  const page = 1;
   const result = await searchJobs({ workArrangement: 'REMOTE', page });
   const total = await countActiveJobs({ workArrangement: 'REMOTE' });
 

@@ -54,6 +54,7 @@ export async function approveJob(formData: FormData): Promise<void> {
   revalidatePath('/admin');
   revalidatePath('/jobs');
   revalidatePath('/');
+  revalidatePath(`/jobs/${job.slug}`);
   // Fast-path into Google for Jobs + Bing: notify search engines immediately.
   await notifySearchEngines(`${SITE_URL}/jobs/${job.slug}`, 'URL_UPDATED');
 
@@ -85,6 +86,7 @@ export async function removeJob(formData: FormData): Promise<void> {
   revalidatePath('/admin');
   revalidatePath('/jobs');
   revalidatePath('/');
+  revalidatePath(`/jobs/${job.slug}`);
   // Tell Google the page is gone so it drops from Google for Jobs quickly.
   await notifySearchEngines(`${SITE_URL}/jobs/${job.slug}`, 'URL_DELETED');
 }

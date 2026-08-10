@@ -9,9 +9,14 @@ import { formatDateLong, formatLocation, formatSalary, slugify } from '@/lib/for
 import { buildJobPostingJsonLd, buildBreadcrumbLd, buildFaqLd } from '@/lib/schema-org';
 import { jobDetailContent } from '@/lib/content';
 import { getJobBySlug, getRelatedJobs, type JobWithCompany } from '@/lib/search';
+import { getJobDetailStaticParams, ISR_REVALIDATE_SECONDS } from '@/lib/isr-static-params';
 import { ReportJobButton } from './ReportJobButton';
 
-export const revalidate = 3600;
+export const revalidate = ISR_REVALIDATE_SECONDS;
+
+export async function generateStaticParams() {
+  return getJobDetailStaticParams();
+}
 
 interface JobPageProps {
   params: Promise<{ slug: string }>;

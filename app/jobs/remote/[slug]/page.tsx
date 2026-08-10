@@ -10,12 +10,16 @@ import { searchJobs } from '@/lib/search';
 import { countActiveJobs, salaryStats } from '@/lib/seo';
 import { buildBreadcrumbLd, buildFaqLd } from '@/lib/schema-org';
 import { remoteCategoryContent } from '@/lib/content';
+import { getCategoryStaticParams, ISR_REVALIDATE_SECONDS } from '@/lib/isr-static-params';
 
-export const revalidate = 3600;
+export const revalidate = ISR_REVALIDATE_SECONDS;
+
+export function generateStaticParams() {
+  return getCategoryStaticParams();
+}
 
 interface RemoteCategoryProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ page?: string }>;
 }
 
 const YEAR = new Date().getFullYear();
@@ -30,13 +34,12 @@ export async function generateMetadata({ params }: RemoteCategoryProps): Promise
   return { title, description, alternates: { canonical: `/jobs/remote/${slug}` } };
 }
 
-export default async function RemoteCategoryPage({ params, searchParams }: RemoteCategoryProps) {
+export default async function RemoteCategoryPage({ params }: RemoteCategoryProps) {
   const { slug } = await params;
   const category = CATEGORIES.find((c) => c.slug === slug);
   if (!category) notFound();
 
-  const sp = await searchParams;
-  const page = sp.page ? Math.max(1, Number(sp.page) || 1) : 1;
+  const page = 1;
   const result = await searchJobs({ category: slug, workArrangement: 'REMOTE', page });
   const stats = await salaryStats({ category: slug, workArrangement: 'REMOTE' });
   const canonical = `${SITE_URL}/jobs/remote/${slug}`;

@@ -11,6 +11,7 @@ import { searchJobs } from '@/lib/search';
 import { countActiveJobs, salaryStats } from '@/lib/seo';
 import { buildBreadcrumbLd, buildFaqLd } from '@/lib/schema-org';
 import { cityLandingContent } from '@/lib/content';
+import { getCategoryCityStaticParams, ISR_REVALIDATE_SECONDS } from '@/lib/isr-static-params';
 
 const YEAR = new Date().getFullYear();
 
@@ -20,11 +21,14 @@ const YEAR = new Date().getFullYear();
 // *category* slug (e.g. "technology") and `city` holds the city slug, so together
 // this renders "/jobs/<category>/<city>" while "/jobs/<job-slug>" still resolves
 // to the job detail page one level up.
-export const revalidate = 3600;
+export const revalidate = ISR_REVALIDATE_SECONDS;
+
+export async function generateStaticParams() {
+  return getCategoryCityStaticParams();
+}
 
 interface CategoryCityPageProps {
   params: Promise<{ slug: string; city: string }>;
-  searchParams: Promise<{ page?: string }>;
 }
 
 function resolveCity(citySlug: string): { city: string; province?: string } {
@@ -52,14 +56,13 @@ export async function generateMetadata({ params }: CategoryCityPageProps): Promi
   };
 }
 
-export default async function CategoryCityPage({ params, searchParams }: CategoryCityPageProps) {
+export default async function CategoryCityPage({ params }: CategoryCityPageProps) {
   const { slug: categorySlug, city: citySlug } = await params;
   const category = CATEGORIES.find((c) => c.slug === categorySlug);
   if (!category) notFound();
 
   const { city, province } = resolveCity(citySlug);
-  const sp = await searchParams;
-  const page = sp.page ? Math.max(1, Number(sp.page) || 1) : 1;
+  const page = 1;
 
   const result = await searchJobs({ category: category.slug, city, province, page });
   const stats = await salaryStats({ category: category.slug, city: { equals: city, mode: 'insensitive' } });
