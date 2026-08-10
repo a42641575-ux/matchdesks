@@ -9,10 +9,11 @@ import { formatDateLong, formatLocation, formatSalary, slugify } from '@/lib/for
 import { buildJobPostingJsonLd, buildBreadcrumbLd, buildFaqLd } from '@/lib/schema-org';
 import { jobDetailContent } from '@/lib/content';
 import { getJobBySlug, getRelatedJobs, type JobWithCompany } from '@/lib/search';
-import { getJobDetailStaticParams, ISR_REVALIDATE_SECONDS } from '@/lib/isr-static-params';
+import { getJobDetailStaticParams } from '@/lib/isr-static-params';
 import { ReportJobButton } from './ReportJobButton';
 
-export const revalidate = ISR_REVALIDATE_SECONDS;
+/** Must be a literal — Next.js static analysis (see ISR_REVALIDATE_SECONDS in lib/isr-static-params). */
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
   return getJobDetailStaticParams();

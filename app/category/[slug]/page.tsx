@@ -7,9 +7,10 @@ import { slugify } from '@/lib/format';
 import { countActiveJobs, provincesInCategory, salaryStats, topJobTitles } from '@/lib/seo';
 import { buildBreadcrumbLd, buildFaqLd } from '@/lib/schema-org';
 import { categoryHubContent } from '@/lib/content';
-import { getCategoryStaticParams, ISR_REVALIDATE_SECONDS } from '@/lib/isr-static-params';
+import { getCategoryStaticParams } from '@/lib/isr-static-params';
 
-export const revalidate = ISR_REVALIDATE_SECONDS;
+/** Must be a literal — Next.js static analysis (see ISR_REVALIDATE_SECONDS in lib/isr-static-params). */
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return getCategoryStaticParams();

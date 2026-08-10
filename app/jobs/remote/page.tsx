@@ -7,9 +7,9 @@ import { CATEGORIES, SITE_URL } from '@/lib/constants';
 import { searchJobs } from '@/lib/search';
 import { countActiveJobs } from '@/lib/seo';
 import { buildBreadcrumbLd, buildFaqLd } from '@/lib/schema-org';
-import { ISR_REVALIDATE_SECONDS } from '@/lib/isr-static-params';
 
-export const revalidate = ISR_REVALIDATE_SECONDS;
+/** Must be a literal — Next.js static analysis (see ISR_REVALIDATE_SECONDS in lib/isr-static-params). */
+export const revalidate = 3600;
 
 const YEAR = new Date().getFullYear();
 

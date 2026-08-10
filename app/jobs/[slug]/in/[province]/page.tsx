@@ -9,9 +9,10 @@ import { searchJobs } from '@/lib/search';
 import { citiesInCategory, countActiveJobs, provincesInCategory, salaryStats } from '@/lib/seo';
 import { buildBreadcrumbLd, buildFaqLd } from '@/lib/schema-org';
 import { provinceLandingContent } from '@/lib/content';
-import { getCategoryProvinceStaticParams, ISR_REVALIDATE_SECONDS } from '@/lib/isr-static-params';
+import { getCategoryProvinceStaticParams } from '@/lib/isr-static-params';
 
-export const revalidate = ISR_REVALIDATE_SECONDS;
+/** Must be a literal — Next.js static analysis (see ISR_REVALIDATE_SECONDS in lib/isr-static-params). */
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
   return getCategoryProvinceStaticParams();

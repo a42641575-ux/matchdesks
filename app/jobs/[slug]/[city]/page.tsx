@@ -11,7 +11,7 @@ import { searchJobs } from '@/lib/search';
 import { countActiveJobs, salaryStats } from '@/lib/seo';
 import { buildBreadcrumbLd, buildFaqLd } from '@/lib/schema-org';
 import { cityLandingContent } from '@/lib/content';
-import { getCategoryCityStaticParams, ISR_REVALIDATE_SECONDS } from '@/lib/isr-static-params';
+import { getCategoryCityStaticParams } from '@/lib/isr-static-params';
 
 const YEAR = new Date().getFullYear();
 
@@ -21,7 +21,8 @@ const YEAR = new Date().getFullYear();
 // *category* slug (e.g. "technology") and `city` holds the city slug, so together
 // this renders "/jobs/<category>/<city>" while "/jobs/<job-slug>" still resolves
 // to the job detail page one level up.
-export const revalidate = ISR_REVALIDATE_SECONDS;
+/** Must be a literal — Next.js static analysis (see ISR_REVALIDATE_SECONDS in lib/isr-static-params). */
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
   return getCategoryCityStaticParams();

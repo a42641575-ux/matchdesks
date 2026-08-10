@@ -4,9 +4,9 @@ import { JobCard } from '@/components/JobCard';
 import { RefLookup } from '@/components/RefLookup';
 import { CATEGORIES, MAJOR_CITIES, SITE_TAGLINE, SITE_URL } from '@/lib/constants';
 import { countActiveJobs, getFeaturedJobs } from '@/lib/search';
-import { ISR_REVALIDATE_SECONDS } from '@/lib/isr-static-params';
 
-export const revalidate = ISR_REVALIDATE_SECONDS;
+/** Must be a literal — Next.js static analysis (see ISR_REVALIDATE_SECONDS in lib/isr-static-params). */
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const count = await countActiveJobs();

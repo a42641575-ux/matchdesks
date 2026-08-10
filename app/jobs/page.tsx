@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { JobsListingClient } from '@/components/JobsListingClient';
 import { searchJobs } from '@/lib/search';
-import { ISR_REVALIDATE_SECONDS } from '@/lib/isr-static-params';
 
 export const metadata: Metadata = {
   title: 'Find jobs across Canada',
@@ -12,7 +11,8 @@ export const metadata: Metadata = {
 
 // Static ISR for the default listing (page 1, no filters). Filtered views fetch via
 // /api/jobs/search on the client so this HTML is served from the CDN edge cache.
-export const revalidate = ISR_REVALIDATE_SECONDS;
+/** Must be a literal — Next.js static analysis (see ISR_REVALIDATE_SECONDS in lib/isr-static-params). */
+export const revalidate = 3600;
 
 export default async function JobsPage() {
   const initial = await searchJobs({ page: 1 });

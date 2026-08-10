@@ -2,8 +2,6 @@ import { NextResponse } from 'next/server';
 import { searchJobs } from '@/lib/search';
 import { ISR_REVALIDATE_SECONDS } from '@/lib/isr-static-params';
 
-export const revalidate = ISR_REVALIDATE_SECONDS;
-
 function first(value: string | null): string | undefined {
   return value ?? undefined;
 }
