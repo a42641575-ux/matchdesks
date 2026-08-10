@@ -15,6 +15,9 @@ import { ReportJobButton } from './ReportJobButton';
 /** Must be a literal — Next.js static analysis (see ISR_REVALIDATE_SECONDS in lib/isr-static-params). */
 export const revalidate = 3600;
 
+/** Slugs not returned by generateStaticParams are still served — built on first request, then cached. */
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
   return getJobDetailStaticParams();
 }
