@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "vercel-build": "node scripts/vercel-build.mjs",
-    "pages:build": "node scripts/cloudflare-build.mjs",
+    "pages:build": "npx @opennextjs/cloudflare build",
     "cf:build": "opennextjs-cloudflare build",
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
