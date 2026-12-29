@@ -31,7 +31,7 @@ export function params(g) { // {{name|a|k=v}} -> {1:'a', k:'v'}
 }
 export const plain = v => { // wikitext to plain words
   let s = clean(v).replace(/\[https?:\/\/\S+\s+([^\]]*)\]/g, '$1').replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, '$1');
-  for (let i = 0; i < 3; i++) s = s.replace(/\{\{[^{}]*\}\}/g, '');
+  s = s.replace(/\{\{\s*(?:nowrap|nobr)\s*\|([^{}|]*)\}\}/gi, '$1'); for (let i = 0; i < 3; i++) s = s.replace(/\{\{[^{}]*\}\}/g, '');
   return s.replace(/<[^>]+>/g, '').replace(/'''?/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 };
 export const link1 = v => ((v.match(/\[\[([^|\]#]+)/) || [])[1] || '').trim();
