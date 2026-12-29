@@ -35,21 +35,22 @@ async function soccerCsv(def) {
   } catch (e) { log.push(def.id + ': table not read') }
   let last = games.reduce((m, g) => g.t > m ? g.t : m, ''), upto;
   if (def.table && !process.env.NO_WIKI) try {
-    const art = `${SEASON.wiki} ${def.name}`, P = await getPages([art, def.table]), x = P[art] && newer(games, P[art].text, (P[def.table] || P[art]).text);
+    const p = (await getPages([def.table]))[def.table], x = p && newer(games, p.text);
     if (x && x.add.length) { games.push(...x.add); if (x.upd > last) last = x.upd; upto = last } if (x) log.push(`${def.id}: ${x.note}`);
   } catch (e) { log.push(def.id + ': newer results not read. ' + e.message) }
   save(shapeSoccer(def, { games, dates, adj, upto }), last);
 }
-/* The file of the five big leagues can be days behind. Wikipedia's grid of results fills the gap: only games the file does not have yet,
-   and only when the grid agrees with the table and with the results we already know. */
-export function newer(games, article, tableText) {
-  const g = [grid(article), inTable(article)].filter(Boolean).sort((a, b) => b.res.length - a.res.length)[0], t = table(tableText); if (!g || !t) return { add: [], note: 'no grid or no table on Wikipedia' };
-  const T = [...new Set(games.flatMap(x => [x.h, x.a]))], at = matcher(T), who = {}; for (const k in g.team) { const a = at(g.team[k].name || ''), i = a >= 0 ? a : at(g.team[k].link || ''); if (i < 0) return { add: [], note: 'Wikipedia has a team we do not know: ' + g.team[k].name }; who[k] = T[i] }
-  if (new Set(Object.values(who)).size !== T.length) return { add: [], note: 'the teams on Wikipedia are not our teams' };
-  const link = {}; for (const k in t.team) { const a = at(t.team[k].name || ''), i = a >= 0 ? a : at(t.team[k].link || ''); if (i >= 0) link[T[i]] = t.team[k] }
-  const res = g.res.map(([h, a, x, y]) => [who[h], who[a], x, y]), ok = gate(res, link); if (!ok.ok) return { add: [], note: `Wikipedia's results and table differ (${ok.bad.slice(0, 3).join(', ')})` };
-  const have = new Map(games.map(x => [x.h + '|' + x.a, x])), add = [], other = []; for (const [h, a, x, y] of res) { const q = have.get(h + '|' + a); if (!q) add.push({ h, a, x, y, t: '' }); else if (q.x !== x || q.y !== y) other.push(`${h} ${q.x}-${q.y} ${a}, there ${x}-${y}`) }
-  if (other.length > 2 || add.length > 45) return { add: [], note: `too different from Wikipedia (${other.length} other results, ${add.length} new)` };
+/* The file of the five big leagues can be days behind. The results on Wikipedia fill the gap: only games the file does not have yet,
+   and only when they agree with the table (if it has numbers of its own) and with the results we already know. */
+export function newer(games, text) {
+  const none = note => ({ add: [], note }), g = [grid(text), inTable(text)].filter(Boolean).sort((a, b) => b.res.length - a.res.length)[0], t = table(text); if (!g || !t) return none('no results or no table on Wikipedia');
+  const T = [...new Set(games.flatMap(x => [x.h, x.a]))], at = matcher(T), find = x => { const i = at(x.name || ''); return i >= 0 ? i : at(x.link || '') }, who = {};
+  for (const k in g.team) { const i = find(g.team[k]); if (i < 0) return none('Wikipedia has a team we do not know: ' + g.team[k].name); who[k] = T[i] }
+  if (new Set(Object.values(who)).size !== T.length) return none('the teams on Wikipedia are not our teams');
+  const res = g.res.map(([h, a, x, y]) => [who[h], who[a], x, y]), rows = Object.values(t.team);
+  if (rows.some(x => x.win + x.draw + x.loss)) { const link = {}; for (const x of rows) { const i = find(x); if (i >= 0) link[T[i]] = x } const ok = gate(res, link); if (!ok.ok) return none(`Wikipedia's results and table differ (${ok.bad.slice(0, 3).join(', ')})`) }
+  const have = new Map(games.map(x => [x.h + '|' + x.a, x])), add = [], other = []; let same = 0; for (const [h, a, x, y] of res) { const q = have.get(h + '|' + a); if (!q) add.push({ h, a, x, y, t: '' }); else if (q.x !== x || q.y !== y) other.push(`${h} ${q.x}-${q.y} ${a}, there ${x}-${y}`); else same++ }
+  if (other.length > 2 || same < games.length * .9 || add.length > 45) return none(`too different from Wikipedia (${same} of ${games.length} the same, ${other.length} other results, ${add.length} new)`);
   return { add, upd: isoDate(t.upd || g.upd), note: `${add.length} newer results from Wikipedia${other.length ? '. Not the same: ' + other.join('; ') : ''}` };
 }
 /* res: [[home, away, x, y]] with codes, team: {code: {name, link}} */
