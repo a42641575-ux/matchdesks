@@ -181,7 +181,7 @@
    "note": ""
   }
  },
- "built": "2026-12-29T01:58:53.864Z",
+ "built": "2026-12-29T02:49:46.009Z",
  "log": [
   "premier-league: 10 newer results from Wikipedia",
   "premier-league: 170 games, 210 left, last 2026-12-27",
@@ -204,7 +204,7 @@
   "europa-league: 108 games, 36 left, last 2026-12-10",
   "segunda: 208 games, 254 left, last 2026-12-21",
   "serie-b: 190 games, 190 left, last 2026-12-19",
-  "brasileirao: the season has not started",
+  "brasileirao: 0 games, 380 left, last ",
   "nba: 477 games, 753 left, last 2026-12-27",
   "nhl: 618 games, 726 left, last 2026-12-27",
   "nfl: 239 games, 33 left, last 2026-12-27",
@@ -224,6 +224,20 @@
   "bundesliga: squads of 18 clubs, moves summer 419",
   "ligue-1: squads of 18 clubs, moves summer 431",
   "eredivisie: squads of 18 clubs, moves summer 439",
-  "primeira-liga: squads of 18 clubs, moves summer 199"
- ]
+  "primeira-liga: squads of 18 clubs, moves summer 199",
+  "premier-league: 19 of 20 season pages, exact hour for 195 of 210 coming games, two days for everton|newcastle-united, crystal-palace|brentford, leeds-united|aston-villa",
+  "la-liga: 20 of 20 season pages, exact hour for 9 of 208 coming games",
+  "serie-a: 13 of 20 season pages, exact hour for 50 of 220 coming games, two days for monza|lazio",
+  "bundesliga: 18 of 18 season pages, exact hour for 57 of 180 coming games",
+  "ligue-1: 8 of 18 season pages, exact hour for 32 of 180 coming games",
+  "eredivisie: 8 of 18 season pages, exact hour for 20 of 155 coming games",
+  "primeira-liga: 4 of 18 season pages, exact hour for 8 of 168 coming games",
+  "championship: 0 of 24 season pages, exact hour for 0 of 276 coming games",
+  "league-one: 24 of 24 season pages, exact hour for 201 of 308 coming games, two days for wigan-athletic|oxford-united",
+  "league-two: 24 of 24 season pages, exact hour for 176 of 302 coming games",
+  "segunda: 2 of 22 season pages, exact hour for 0 of 254 coming games",
+  "serie-b: 2 of 20 season pages, exact hour for 0 of 190 coming games",
+  "next days: primeira-liga 1"
+ ],
+ "full": "2026-12-29T02:49:46.009Z"
 }
