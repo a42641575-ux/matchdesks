@@ -6,6 +6,6 @@
     "check": "node scripts/check.mjs",
     "all": "node scripts/update.mjs && node scripts/history.mjs && node scripts/make.mjs && node scripts/check.mjs",
     "see": "npx --yes serve dist",
-    "prior": "node scripts/prior.mjs last-season",
-    "test": "node tests/wiki.test.mjs && node tests/rules.test.mjs && node scripts/check.mjs"
+    
+    "test": "node tests/wiki.test.mjs && node tests/rules.test.mjs && node tests/season.test.mjs && node scripts/check.mjs"
   } }

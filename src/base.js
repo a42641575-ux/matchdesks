@@ -6,6 +6,16 @@ export const dateOf = (d, y = year) => new Date(Date.UTC(y, 7, 1 + d));
 export const usa = s => s !== 'soccer';
 export const day = (d, us, y) => d < 0 ? T.noDate : T.day(dateOf(d, y), us);
 export const longDay = (iso, us) => T.date(new Date(iso + 'T12:00Z'), us);
+/* The day and the hour of a game. r[4] = the start in minutes after 1 August (UTC), 0 = only the day is fixed, -1 = the league has not fixed the day yet: then we say "around".
+   The ready-made pages write the hour in the time of the league. In the browser myTime() turns it into the time of the visitor. */
+let mine = false; export const useMyTime = () => { mine = true };
+export const isMine = () => mine;
+export const myTime = (x, us, head) => { if (Date.now() - x > 9e6) return T.watch.late; const d = new Date(Date.UTC(x.getFullYear(), x.getMonth(), x.getDate())), h = x.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), t = T.day(d, us); return head === t ? h : `${t}, ${h}` };
+export function when(L, r, grouped) { // grouped: the day already stands above the game
+  if (r[2] < 0) return T.noDate; const us = usa(L.sport), d = day(r[2], us, L.y); if (r[4] === -1) return grouped ? '' : T.about(d); if (!r[4]) return grouped ? '' : d;
+  const x = new Date(Date.UTC(L.y, 7, 1) + r[4] * 6e4), h = mine ? myTime(x, us, grouped ? d : '') : `${grouped ? '' : d + ', '}${x.toLocaleTimeString(us ? 'en-US' : 'en-GB', { hour: 'numeric', minute: '2-digit', timeZone: L.tz, timeZoneName: 'short' })}`;
+  return `<time datetime="${x.toISOString().slice(0, 16)}Z"${us ? ' data-us' : ''}${grouped ? ` data-head="${esc(d)}"` : ''}>${h}</time>`;
+}
 export const skin = s => s === 'nba' || s === 'college' ? 'basketball' : s;
 export const of100 = p => p <= 0 ? '0' : p >= 1000 ? '100' : p < 5 ? T.under : p > 994 ? T.over : String(Math.round(p / 10));
 export const tight = p => p <= 0 ? '0' : p >= 1000 ? '100' : p < 5 ? '<1' : p > 994 ? '>99' : String(Math.round(p / 10));

@@ -1,5 +1,5 @@
 /* One team: the answer, the games to watch, the season so far, the squad. */
-import { T, esc, day, longDay, dateOf, usa, of100, tight, said, cap, nameIn, full, brief, words, verb, why, leagueName, inThe, dots, board, enough, partOf, partTeams, link } from './base.js';
+import { T, esc, day, when, isMine, longDay, dateOf, usa, of100, tight, said, cap, nameIn, full, brief, words, verb, why, leagueName, inThe, dots, board, enough, partOf, partTeams, link } from './base.js';
 import { sw } from './calc.js';
 import { lastDays } from './exact.js';
 import { lastDay, isLast } from './last.js';
@@ -43,7 +43,7 @@ export function lastTable(D, t, g) {
 
 /* ---------- the last days in win-or-lose sports: every ending looked at (English only) ---------- */
 const beat = (D, [g, o]) => { const [h, a] = D.L.rem[g], X = D.L.teams, c = D.L.sport === 'college', n = i => c ? X[i].n : X[i].s, [w, l] = o === 0 ? [h, a] : [a, h]; return `${n(w)} ${c ? 'beats' : 'beat'} ${n(l)}` };
-const items = (D, l) => `<ul class="must">${l.map(x => `<li><b>${esc(beat(D, x))}</b><span>${day(D.L.rem[x[0]][2], true, D.L.y)}</span></li>`).join('')}</ul>`;
+const items = (D, l) => `<ul class="must">${l.map(x => `<li><b>${esc(beat(D, x))}</b><span>${when(D.L, D.L.rem[x[0]])}</span></li>`).join('')}</ul>`;
 export function final(D, t, g, picks) {
   const F = D.E && D.E.team[t]; if (!F) return ''; const r = lastDays(F[g], D.L.rem.length, picks), f = T.num, way = r.ways[0];
   if (!r.yes) return `<h2>The door is shut</h2><p>None of the ${f(r.all)} possible endings works.</p>`;
@@ -66,14 +66,16 @@ export function strip(D, t) {
 
 /* ---------- coming games ---------- */
 export const versus = (D, g) => { const [h, a] = D.L.rem[g]; return D.L.sport === 'soccer' ? `${full(D, h)} ${T.v || 'v'} ${full(D, a)}` : `${D.L.teams[a].s} at ${D.L.teams[h].s}` };
-export const late = (D, d) => d >= 0 && D.today !== undefined && d < D.today && !D.def.example;
+export const late = (D, r) => r[2] >= 0 && D.today !== undefined && r[2] < D.today - (r[4] === -1 ? 2 : 0) && !D.def.example; // played, but the result is not in the source yet. A day that is not fixed gets two days more
 /* one game: a button for every result. vals = what each result means for one team, or nothing */
-export function game(D, g, picks, vals, extra = '', when = true) {
-  const [h, a, d] = D.L.rem[g], soccer = D.L.sport === 'soccer', on = picks[g], first = soccer ? [0, h] : [2, a], last = soccer ? [2, a] : [0, h];
+export function game(D, g, picks, vals, extra = '', grouped = false) { // grouped: the games of one day stand under one heading
+  const r = D.L.rem[g], [h, a] = r, soccer = D.L.sport === 'soccer', on = picks[g], first = soccer ? [0, h] : [2, a], last = soccer ? [2, a] : [0, h];
   const best = vals ? Math.max(...vals.filter(v => v >= 0)) : -1, spread = vals ? best - Math.min(...vals.filter(v => v >= 0)) : 0;
   const b = (o, label) => `<button type="button" data-g="${g}" data-o="${o}" aria-pressed="${on === o}"${vals && vals[o] === best && spread > 4 ? ' class="best"' : ''}><span>${esc(label)}</span>${vals ? `<b>${vals[o] < 0 ? '\u00a0' : tight(vals[o])}</b>` : ''}</button>`;
-  return `<li class="gm"><p><b>${esc(versus(D, g))}</b> ${late(D, d) ? `<span>${T.watch.late}</span>` : when && D.L.dated ? `<span>${day(d, !soccer, D.L.y)}</span>` : ''}</p><div class="bt">${b(first[0], brief(D, first[1]))}${soccer ? b(1, T.watch.draw) : ''}${b(last[0], brief(D, last[1]))}</div>${extra}</li>`;
+  return `<li class="gm"><p><b>${esc(versus(D, g))}</b> ${late(D, r) ? `<span>${T.watch.late}</span>` : D.L.dated && when(D.L, r, grouped) ? `<span>${when(D.L, r, grouped)}</span>` : ''}</p><div class="bt">${b(first[0], brief(D, first[1]))}${soccer ? b(1, T.watch.draw) : ''}${b(last[0], brief(D, last[1]))}</div>${extra}</li>`;
 }
+/* whose clock is it? The ready-made page names the time zone, the browser shows the visitor's own time */
+export const zoneNote = (D, list) => { const R = list.map(g => D.L.rem[g]), hour = R.some(r => r[4] > 0), open = R.some(r => r[2] >= 0 && r[4] === -1); return hour || open ? `<p class="note">${hour ? `<span data-mine${isMine() ? '' : ' hidden'}>${T.watch.mine} </span>` : ''}${open ? T.watch.open : ''}</p>` : '' };
 export function gamesFor(D, t, g, picks) {
   const W = T.watch, w = words(D, t), C0 = D.C0 || D.C, own = C0.own[t].filter(x => x[1] === g), others = C0.cheer[t].filter(x => x[1] === g); if (!own.length && !others.length) return '';
   const p = D.C.goal[g][t]; if (own.length && own.every(x => sw(x) < 8) && !others.length) return `<h2>${W.h}</h2><p>${W.still}</p>`;
@@ -81,7 +83,7 @@ export function gamesFor(D, t, g, picks) {
   const cheer = (x, vs) => { if (t === D.L.rem[x[0]][0] || t === D.L.rem[x[0]][1]) return ''; if (picks[x[0]] !== undefined) return `<p class="ch">${W.set}</p>`; const [h, a] = D.L.rem[x[0]], o = [0, 1, 2].filter(i => vs[i] >= 0).sort((i, j) => vs[j] - vs[i])[0]; if (o === undefined || Math.max(...vs) - Math.min(...vs.filter(v => v >= 0)) < 5) return `<p class="ch">${W.little}</p>`; return `<p class="ch">${o === 1 ? W.forDraw : W.for(esc(words(D, o ? a : h).name))}</p>` };
   const row = x => { const vs = vals(x); return game(D, x[0], picks, vs, cheer(x, vs)) };
   return `<h2>${W.h}</h2><p>${W.p(w, of100(p))}</p>
-  ${own.length ? `<h3>${D.L.dated ? W.next(own.length) : W.big}</h3><ul class="gl">${own.map(row).join('')}</ul>` : ''}
+  ${own.length ? `<h3>${D.L.dated ? W.next(own.length) : W.big}</h3><ul class="gl">${own.map(row).join('')}</ul>${zoneNote(D, own.concat(others).map(x => x[0]))}` : ''}
   ${others.length ? `<h3>${W.cheer}</h3><ul class="gl">${others.map(row).join('')}</ul>` : p > 0 && p < 1000 ? `<p>${W.quiet(w)}</p>` : ''}`;
 }
 
@@ -140,9 +142,10 @@ export function squadTable(D, X, ctx, az) {
 
 /* ---------- the page ---------- */
 export const setBar = (D, picks, ctx) => { const k = Object.keys(picks).length, S = T.set; return `<div class="setbar"${k ? '' : ' hidden'}><p><b>${S.count(k)}</b> ${S.real(k)}</p><span class="tabs"><button type="button" data-clear>${S.back(k)}</button>${ctx.share ? `<button type="button" data-copy>${S.copy}</button>` : ''}</span></div>` };
+export const standsAt = (D, t) => { const s = D.L.sport, now = D.C.now[t], w = words(D, t), part = partOf(D, t); return s === 'soccer' ? T.crumb.soccer(now, w) : s === 'hockey' ? `${T.nth(now.pos)} in the ${D.def.partShort[part]} with ${T.points(now.pts)} from ${T.games(now.p)}` : s === 'college' ? (now.p ? `${now.w} won and ${now.l} lost in the league so far` : 'League games start soon') : `${T.nth(now.pos)} in the ${D.def.partShort[part]}, ${now.w} won and ${now.l} lost${now.t ? `, ${now.t} tied` : ''}` };
 export function team(D, t, st, ctx) {
   const w = words(D, t), g = st.goal, A = answer(D, t, g, st.picks), now = D.C.now[t], X = D.X, s = D.L.sport, part = partOf(D, t), G = why(D.def, g), [q1, q2] = T.ask(w), u = D.L.teams[t].u, K = T.keep;
-  const row = s === 'soccer' ? T.crumb.soccer(now, w) : s === 'hockey' ? `${T.nth(now.pos)} in the ${D.def.partShort[part]} with ${T.points(now.pts)} from ${T.games(now.p)}` : s === 'college' ? (now.p ? `${now.w} won and ${now.l} lost in the league so far` : 'League games start soon') : `${T.nth(now.pos)} in the ${D.def.partShort[part]}, ${now.w} won and ${now.l} lost${now.t ? `, ${now.t} tied` : ''}`;
+  const row = standsAt(D, t);
   const last = lastTable(D, t, g), way = !D.E && ctx.way(D.def.id, u, D.L.goals[g].id), tale = story(D, t, g), others = partTeams(D, part).filter(i => i !== t);
   let k = 0; const band = html => html ? `<section class="band ${k++ % 2 ? 'paper' : 'ground'}"><div class="in">${html}</div></section>` : '';
   return band(`<p class="crumb"><a href="${ctx.url(D.def.id)}">${esc(leagueName(D.def))}</a><span>${cap(row)}. ${T.crumb.left(now.left)}</span>${X && X.team[t] ? `<a href="${ctx.jump(D.def.id, u)}">${X.team[t].need ? T.crumb.thin(one(X.team[t].need)) : T.crumb.squad}</a>` : ''}</p>

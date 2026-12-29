@@ -5,13 +5,15 @@ import { fromText } from './exact.js';
 import { favourites, oneSeason, findWay } from './path.js';
 import { tableOf, reached } from './table.js';
 
-export function start({ ctxOf, getLeague, getHome, getExact, getOld, defs, today, single, words, map }) {
+export function start({ ctxOf, getLeague, getHome, getExact, getOld, defs, iso, single, words, map }) { // iso: the day on which the pages were made
   const root = document.getElementById('app'), cache = {}, memo = {}; let st = null, D = null, job = 0, list = null, lang = document.documentElement.lang.slice(0, 2) || 'en', ctx = null, loading = null;
-  const speak = l => { lang = words[l] ? l : 'en'; V.setWords(words[lang]); ctx = ctxOf(words[lang]) }; speak(lang);
+  const speak = l => { lang = words[l] ? l : 'en'; V.setWords(words[lang]); ctx = ctxOf(words[lang]) }; speak(lang); V.useMyTime();
+  const dayNo = y => Math.floor((Date.parse(iso + 'T12:00Z') - Date.UTC(y, 7, 1)) / 864e5);
+  for (const x of root.querySelectorAll('time[datetime]')) x.textContent = V.myTime(new Date(x.getAttribute('datetime')), 'us' in x.dataset, x.dataset.head); for (const x of root.querySelectorAll('[data-mine]')) x.hidden = false; // the hours of the games in the visitor's own time
   const store = { get: k => { if (memo[k]) return memo[k]; try { return JSON.parse(sessionStorage.getItem('md:' + k)) } catch { return null } }, set: (k, v) => { memo[k] = v; try { sessionStorage.setItem('md:' + k, JSON.stringify(v)) } catch { } } };
   const keep = { get: k => { if (memo['p' + k] !== undefined) return memo['p' + k]; try { return localStorage.getItem('md:p:' + k) || '' } catch { return '' } }, set: (k, v) => { memo['p' + k] = v; try { v ? localStorage.setItem('md:p:' + k, v) : localStorage.removeItem('md:p:' + k) } catch { } } };
   async function open(id) {
-    if (!cache[id]) { const j = await getLeague(id), d = { def: defs[id], L: { ...j.L, goals: defs[id].goals }, C: j.C, C0: j.C, S: j.S || null, H: j.H || null, today, E: j.exact ? { team: {} } : null }; d.X = V.lines(d); cache[id] = d } const d = cache[id]; d.groups = null; return d;
+    if (!cache[id]) { const j = await getLeague(id), d = { def: defs[id], L: { ...j.L, goals: defs[id].goals }, C: j.C, C0: j.C, S: j.S || null, H: j.H || null, today: dayNo(j.L.y), E: j.exact ? { team: {} } : null }; d.X = V.lines(d); cache[id] = d } const d = cache[id]; d.groups = null; return d;
   }
   /* results set by the visitor are kept as "home-away" so they survive new data */
   const packed = d => { const o = {}; for (const k in st.picks) { const r = d.L.rem[k]; o[r[0] + '-' + r[1]] = st.picks[k] } return o };
@@ -35,7 +37,7 @@ export function start({ ctxOf, getLeague, getHome, getExact, getOld, defs, today
   function draw() { const m = document.getElementById('main'), x = document.createElement('main'); x.id = 'main'; x.innerHTML = body(); morph(m, x); hug() }
   async function recalc() {
     const id = ++job, d = D; store.set(st.league, packed(d)); if (!Object.keys(st.picks).length) { d.C = d.C0; draw(); return }
-    draw(); const c = begin(d.L, { today, picks: st.picks, focus: st.view === 'team' ? st.t : -1 });
+    draw(); const c = begin(d.L, { today: d.today, picks: st.picks, focus: st.view === 'team' ? st.t : -1 });
     for (let k = 1; k <= 10; k++) { await new Promise(r => setTimeout(r)); if (id !== job) return; c.run(1000); if (k === 1 || k === 4 || k === 10) { d.C = c.out(); draw() } }
   }
   /* the predictor */

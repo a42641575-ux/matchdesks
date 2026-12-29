@@ -22,7 +22,7 @@ matchdesks.com is served by the Cloudflare Worker `matchdesks`, which builds its
 - Branch `sports` gives a test address at Cloudflare (it ends in `workers.dev`, search engines are told to stay away). matchdesks.com does not change.
 - Branch `main` is matchdesks.com. It only changes after the owner has looked at the test address and said yes.
 - The tag `old-job-board` is the last version of the old site. That is the way back.
-- `.github/workflows/daily.yml` ("New numbers") runs twice a day (09:20 and 17:20 UTC) and after every change of the code. The first time matchdesks.com shows this site it writes `data/live.json`: that day is day 0.
+- `.github/workflows/daily.yml` ("New numbers") runs every three hours and after every change of the code. The first time matchdesks.com shows this site it writes `data/live.json`: that day is day 0.
 
 Pages of the old job board answer "not found" (404). That is on purpose: they have no matching page here, and sending them all to the front page is what Google advises against.
 
@@ -39,26 +39,31 @@ To open a wave earlier, make its `day` smaller in `plan.mjs`. After every update
 
 ## What happens by itself
 
-- From January: the lists of winter moves appear as soon as Wikipedia has them. Until then the pages show last summer.
-- When a league has 16 games or fewer left (NFL: last weekend, college: last week), its pages switch from "many tries" to "every possible ending".
-- On the last matchday in soccer the team pages say what a win, a draw and a defeat make sure of.
-- Every Monday each team gets one more point on its season line, and `/week/` shows the biggest jumps and falls.
-- Marks like "Result not in yet" go away with the next update.
+Everything that a season needs. Nobody has to write code or rent a server: GitHub runs the job, Cloudflare shows the pages, both for free.
 
-## The year
+- Every three hours the results. When there is nothing new, nothing is built.
+- Once a day also the squads, the moves and the exact days of the coming games.
+- A game that is played goes from "The next games" into the table and the season line. The next one moves up.
+- The day and the hour of a game come from the season pages of both clubs and from the list of the next days. The page shows the hour in the visitor's own time. While the day is not fixed it says "around".
+- When a game is over and the result is not in the source yet, the page says so. It never shows an old game as a coming one.
+- When a league has 16 games or fewer left (NFL: last weekend, college: last week), its pages switch from "many tries" to "every possible ending". On the last matchday in soccer the team pages say what a win, a draw and a defeat make sure of.
+- When a season is over, the pages show the final table. The new season starts by itself as soon as its teams and games are in the source (from July for soccer, May for the NFL, July and August for the NHL and the NBA, October for college). The last season's strengths, the line "how many points were enough" and the new addresses of clubs that went up or down come with it (`scripts/season.mjs`).
+- A source that does not answer, or whose numbers do not add up, changes nothing: the last good numbers stay. `data/status.json` has the last report. If the whole job breaks, GitHub writes an e-mail to the owner.
 
-`YEAR_PLAN` in `plan.mjs` has the dates. Four things need a hand:
+## Once a year, ten minutes
 
-- August: `leagues.mjs`, change `YEAR`. Look over the goals and tie rules, some change every year (Champions League places, number of teams). Put last season's files in a folder `last-season` (names are in `scripts/prior.mjs`), run `npm run prior`, then `NEW_SEASON=1 npm run all`. Add last season to `data/old/` (one line per goal and league).
-- December: change `BRAZIL` in `leagues.mjs` when Wikipedia has the page of the new championship.
-- March: the college tournaments. `BRACKET` in `src/extra.js` holds city, dates and byes. Compare them with the announcement of each conference.
-- Not built yet: rugby (Six Nations, February), national teams (Euro 2028 qualifying, March; Africa Cup, June; Women's World Cup, June), cricket (IPL, March).
+Two things no source tells a machine:
+
+- Autumn: the days and cities of the college tournaments (`BRACKET` in `src/extra.js`). Until somebody writes the new year there, those pages stay away.
+- August: did a league change its rules (places in Europe, number of teams that go down, tie rules)? They are in `leagues.mjs`.
+
+Not built yet: rugby (Six Nations, February), national teams (Euro 2028 qualifying, March; Africa Cup, June; Women's World Cup, June), cricket (IPL, March), the playoffs of the NFL, NBA and NHL themselves.
 
 ## Tests
 
     npm test
 
-Reads made-up Wikipedia pages in the real formats, compares the tie rules with real final tables (Spain, Italy, Champions League), checks the last-matchday rule and "Show me how", then looks at every page.
+Reads made-up Wikipedia pages in the real formats, compares the tie rules with real final tables (Spain, Italy, Champions League), checks the last-matchday rule and "Show me how", plays all leagues to the end and starts a new season in August (made-up sources), then looks at every page.
 
 ## Where things are
 

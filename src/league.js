@@ -1,6 +1,6 @@
 /* A league, the front page, the sport pages, transfers and "how it works". */
-import { T, esc, day, longDay, usa, skin, of100, tight, said, cap, nameIn, full, brief, words, verb, brand, why, leagueName, inThe, dots, board, enough, partTeams, tabs, link } from './base.js';
-import { answer, dotRow, game, versus, squadTable, setBar, men } from './team.js';
+import { T, esc, day, when, longDay, usa, skin, of100, tight, said, cap, nameIn, full, brief, words, verb, brand, why, leagueName, inThe, dots, board, enough, partTeams, tabs, link } from './base.js';
+import { answer, dotRow, game, versus, squadTable, setBar, men, zoneNote } from './team.js';
 
 const zoneOf = (D, g) => { const G = D.L.goals[g]; return G.k || (G.id === 'playoffs' ? (D.L.sport === 'nfl' ? 7 : 8) : G.id === 'first' ? 1 : D.L.sport === 'nfl' ? 4 : 0) };
 export function map(D, part, g, ctx) {
@@ -14,19 +14,19 @@ const doors = (D, g, ctx) => { // the other pages of this league
 export function league(D, st, ctx) {
   const W = T.league, g = st.goal, s = D.L.sport, us = usa(s), X = partTeams(D, st.part), left = D.L.rem.length, u = D.def.unit, C = D.C, V = verb(D.def, g), door = doors(D, g, ctx);
   const list = D.L.rem.slice(0, C.watch).map((r, i) => i), stake = {}; C.big.forEach(b => stake[b[0]] = b);
-  const shown = s === 'soccer' ? Math.min(20, D.L.teams.length) : 16, byDay = []; if (D.L.dated) for (const i of list.slice(0, st.more ? 60 : shown)) { const d = D.L.rem[i][2]; const l = byDay[byDay.length - 1]; if (l && l[0] === d) l[1].push(i); else byDay.push([d, [i]]) } else byDay.push([-1, C.big.map(b => b[0])]);
+  const shown = s === 'soccer' ? Math.min(20, D.L.teams.length) : 16, byDay = []; if (D.L.dated) for (const i of list.slice(0, st.more ? 60 : shown)) { const r = D.L.rem[i], d = r[2], open = r[4] === -1, l = byDay.find(x => x[0] === d && x[2] === open); if (l) l[1].push(i); else byDay.push([d, [i], open]) } else byDay.push([-1, C.big.map(b => b[0])]); byDay.sort((a, b) => a[0] - b[0] || !!a[2] - !!b[2]);
   const tell = i => { const b = stake[i]; if (!b || !b[2].length) return ''; const [t, gi, v] = b[2][0]; if (v < 40) return ''; return `<p class="ch">${W.moves(esc(words(D, t).label), Math.round(v / 10), esc(verb(D.def, gi)))}</p>` };
   const order = X.slice().sort((a, b) => C.now[a].pos - C.now[b].pos), pts = t => { const n = C.now[t]; return s === 'soccer' || s === 'hockey' ? n.pts : `${n.w}–${n.l}${n.t ? '–' + n.t : ''}` };
   const nd = (t, l) => { const p = C.goal[g][t]; if (p <= 0) return W.out; if (s === 'nfl') return p >= 1000 ? W.done : ''; const m = enough(C.ladder[g][t], l); return m < 0 ? (p >= 1000 ? W.done : W.tooMany) : m === 0 ? (p >= 1000 ? W.done : W.enough) : '+' + m };
   let k = 0; const band = html => html ? `<section class="band ${k++ % 2 ? 'paper' : 'ground'}"><div class="in">${html}</div></section>` : '', upto = D.L.last ? ' ' + W.upto(longDay(D.L.last, us)) : '', who = D.C.who && !Object.keys(st.picks).length;
-  return band(`<h1>${esc(W.h(leagueName(D.def)))}</h1>
-  <p class="mid">${W.p(left, T.num(C.runs), upto, Object.keys(st.picks).length > 0)}</p>
+  return band(`<h1>${esc(left ? W.h(leagueName(D.def)) : W.hOver(leagueName(D.def), D.def.season))}</h1>
+  <p class="mid">${left ? W.p(left, T.num(C.runs), upto, Object.keys(st.picks).length > 0) : W.pOver.call ? W.pOver(D.def) : W.pOver}</p>
   ${tabs(W.goals, D.L.goals.map((x, i) => [i, brand(D.def, i)]), g, 'goalb')}${D.L.groups ? tabs(W.parts, D.def.parts.map((x, i) => [i, x]), st.part, 'part') : ''}
   ${map(D, st.part, g, ctx)}
   <p class="note">${W.note(esc(V), esc(why(D.def, g)))}</p>${door.first}`) +
     (left ? band(`${setBar(D, st.picks, ctx)}<h2>${D.L.dated ? W.set : W.setBig}</h2><p>${W.tap}</p>
-  ${byDay.map(([d, l]) => `${d >= 0 ? `<h3>${day(d, us, D.L.y)}</h3>` : ''}<ul class="gl sm">${l.map(i => game(D, i, st.picks, null, tell(i), false)).join('')}</ul>`).join('')}
-  ${D.L.dated && !st.more && C.watch > shown ? `<p class="tabs"><button type="button" data-more>${W.more}</button></p>` : ''}${D.L.dated && s === 'soccer' && !D.def.phase ? `<p class="note">${W.tv}</p>` : ''}`) : '') +
+  ${byDay.map(([d, l, open]) => `${d >= 0 ? `<h3>${open ? cap(T.about(day(d, us, D.L.y))) : day(d, us, D.L.y)}</h3>` : ''}<ul class="gl sm">${l.map(i => game(D, i, st.picks, null, tell(i), true)).join('')}</ul>`).join('')}${D.L.dated ? zoneNote(D, byDay.flatMap(x => x[1])) : ''}
+  ${D.L.dated && !st.more && C.watch > shown ? `<p class="tabs"><button type="button" data-more>${W.more}</button></p>` : ''}`) : '') +
     (who ? band(`<h2>Who needs what to ${esc(V)}</h2><p>${left} games are left, so there are ${T.num(2 ** left)} ways the season can end. We looked at every one.</p>${D.C.who[st.part][g]}`) : '') +
     band(`<h2>${s === 'nfl' ? 'The table now' : W.needed(u, esc(V))}</h2>
   <div class="scroll"><table class="tb"><thead><tr><th scope="col">${W.now}</th><th scope="col">${W.team}</th><th scope="col" class="r">${s === 'soccer' || s === 'hockey' ? W.points : W.wl}</th><th scope="col" class="r lo">${W.left}</th>${s === 'nfl' ? '' : `<th scope="col" class="r lo">${W.half}</th><th scope="col" class="r">${W.nine}</th>`}<th scope="col" class="r">${W.chance}</th></tr></thead><tbody>
@@ -40,11 +40,11 @@ export function transfers(H, id, D, ctx) {
   <p class="big">${esc(H.windowLine)}</p>
   <p class="mid">Every dot below is a player: goalkeepers, defenders, midfielders, forwards. The marked line is where a club looks short: fewer players than the others, few goals scored or many let in.</p>
   ${tabs('League', A.map(x => [x.id, x.name]), id, 'tl')}</div></section>
-  <section class="band paper"><div class="in"><h2>${esc(me.name)}</h2>${W ? `<p>The window is open from ${longDay(W[0])} to ${longDay(W[1])}. The clubs that look most in need come first.</p>` : ''}${me.moves && me.moves.length ? `<h3>${me.winter ? 'The biggest moves this winter' : 'The biggest moves of last summer'}</h3><ul class="mv two-c">${me.moves.map(m => `<li><b>${esc(m[0])}</b> <span>${esc(m[1])} to ${esc(m[2])}, ${esc(m[3])}</span></li>`).join('')}</ul><h3>Squads</h3>` : ''}${D && D.X ? squadTable(D, D.X, ctx) + `<p class="note">Squad lists: Wikipedia, ${longDay(D.S.date)}. Counting players says who is short. It cannot see injuries, age or form.</p>` : '<p>Loading the squads.</p>'}</div></section>`;
+  <section class="band paper"><div class="in"><h2>${esc(me.name)}</h2><p>${W ? `The window is open from ${longDay(W[0])} to ${longDay(W[1])}. ` : ''}The clubs that look most in need come first.</p>${me.moves && me.moves.length ? `<h3>${me.winter ? 'The biggest moves this winter' : 'The biggest moves of last summer'}</h3><ul class="mv two-c">${me.moves.map(m => `<li><b>${esc(m[0])}</b> <span>${esc(m[1])} to ${esc(m[2])}, ${esc(m[3])}</span></li>`).join('')}</ul><h3>Squads</h3>` : ''}${D && D.X ? squadTable(D, D.X, ctx) + `<p class="note">Squad lists: Wikipedia, ${longDay(D.S.date)}. Counting players says who is short. It cannot see injuries, age or form.</p>` : '<p>Loading the squads.</p>'}</div></section>`;
 }
 
 const versusShort = x => x.sport === 'soccer' ? `${nameIn(x.h)} ${T.v || 'v'} ${nameIn(x.a)}` : `${x.a} at ${x.h}`;
-const tile = (b, ctx) => { const W = T.home, d = { id: b.league, goals: [{ id: b.gid, verb: b.verb }] }, win = i => i === 1 ? W.draw : W.win(b.sport === 'soccer' ? nameIn(i ? b.a : b.h) : b[i ? 'aw' : 'hw'], b.sport === 'college'), href = ctx.url(b.league, b.u) || ctx.url(b.league), team = b.sport === 'soccer' ? nameIn(b.team) : b.team; return `<a class="tile ${skin(b.sport)}" href="${href}"><p>${esc((T.leagues && T.leagues[b.league]) || b.lname)}, ${day(b.day, usa(b.sport))}</p><h3>${esc(versusShort(b))}</h3><p>${esc(W.to(team, verb(d, 0)))}</p><dl>${b.vals.map(([o, v]) => `<div><dt>${esc(win(o))}</dt><dd>${dots(Math.round(v / 100))}<b>${tight(v)}</b></dd></div>`).join('')}</dl></a>` };
+const tile = (b, ctx) => { const W = T.home, d = { id: b.league, goals: [{ id: b.gid, verb: b.verb }] }, win = i => i === 1 ? W.draw : W.win(b.sport === 'soccer' ? nameIn(i ? b.a : b.h) : b[i ? 'aw' : 'hw'], b.sport === 'college'), href = ctx.url(b.league, b.u) || ctx.url(b.league), team = b.sport === 'soccer' ? nameIn(b.team) : b.team; return `<a class="tile ${skin(b.sport)}" href="${href}"><p>${esc((T.leagues && T.leagues[b.league]) || b.lname)}, ${when({ sport: b.sport, y: b.y, tz: b.tz }, [0, 0, b.day, 0, b.k])}</p><h3>${esc(versusShort(b))}</h3><p>${esc(W.to(team, verb(d, 0)))}</p><dl>${b.vals.map(([o, v]) => `<div><dt>${esc(win(o))}</dt><dd>${dots(Math.round(v / 100))}<b>${tight(v)}</b></dd></div>`).join('')}</dl></a>` };
 export const tiles = (list, ctx) => `<div class="tiles">${list.map(b => tile(b, ctx)).join('')}</div>`;
 const leagueRow = (l, ctx) => `<li><a href="${ctx.url(l.id)}"><b>${esc((T.leagues && T.leagues[l.id]) || l.name)}</b><span>${esc(l.fav)}</span></a></li>`;
 /* doors from the front pages: the predictors, and the questions that come back every season */
@@ -57,12 +57,12 @@ export function home(H, ctx) {
   <p class="mid">${W.p}</p>
   <label class="finder"><span>${W.find}</span><input type="search" data-search autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${W.ph}"></label><div class="hits" data-hits></div>
   <p class="links">${H.popular.map(p => `<a href="${ctx.url(p.league, p.u)}">${esc(p.n)}</a>`).join(' ')}</p></div>
-  <a class="card ${skin(X.sport)}" href="${ctx.url(X.league, X.u)}"><h2>${esc(X.Name)}: ${said(X.p)} to ${esc(X.verb)}</h2>${board(X.p)}<p>${esc(X.line)}</p></a></div></section>` },
+  ${X ? `<a class="card ${skin(X.sport)}" href="${ctx.url(X.league, X.u)}"><h2>${esc(X.Name)}: ${said(X.p)} to ${esc(X.verb)}</h2>${board(X.p)}<p>${esc(X.line)}</p></a>` : ''}</div></section>` },
   playTiles(H, ctx),
-  `<h2>${W.big}</h2>${tiles(H.big, ctx)}`,
+  H.big.length ? `<h2>${H.soon ? W.big : 'The next big games'}</h2>${tiles(H.big, ctx)}` : '',
   H.movers && H.movers.length ? `<h2>Whose week was it?</h2><p class="mid">The biggest jumps and falls of the last week.</p>${movers(H.movers.slice(0, 8), ctx)}${ctx.go('week') ? `<p class="row"><a class="act alt" href="${ctx.go('week')}">All the big moves</a></p>` : ''}` : '',
   `<h2>${W.pick}</h2><p>${W.pickP}</p><div class="doors">${H.sports.map(s => `<div class="b-${s.skin}"><h3><i></i>${esc(s.name)}</h3><ul>${s.leagues.filter(l => ctx.url(l.id)).map(l => leagueRow(l, ctx)).join('')}</ul></div>`).join('')}</div>`,
-  { html: `<section class="band ground soccer"><div class="in"><h2>${esc(H.windowLine)}</h2><p class="mid">Who is short of what? Every dot is a player.</p><div class="sqt">${H.thin.map(x => `<a href="${ctx.url(x.league, x.u)}" data-jump="squad"><b>${esc(x.n)}</b><span class="ln">${x.c.map((k, i) => `<span${i === x.need ? ' class="thin"' : ''}>${men(k)}</span>`).join('')}</span><span class="why"><b>${esc(x.what)}</b> ${esc(x.why)}</span></a>`).join('')}</div><p class="row"><a class="act" href="${ctx.url('transfers')}">See every squad</a></p></div></section>` },
+  H.thin.length && { html: `<section class="band ground soccer"><div class="in"><h2>${esc(H.windowLine)}</h2><p class="mid">Who is short of what? Every dot is a player.</p><div class="sqt">${H.thin.map(x => `<a href="${ctx.url(x.league, x.u)}" data-jump="squad"><b>${esc(x.n)}</b><span class="ln">${x.c.map((k, i) => `<span${i === x.need ? ' class="thin"' : ''}>${men(k)}</span>`).join('')}</span><span class="why"><b>${esc(x.what)}</b> ${esc(x.why)}</span></a>`).join('')}</div><p class="row"><a class="act" href="${ctx.url('transfers')}">See every squad</a></p></div></section>` },
   askList(H, ctx),
   `${weekly(H.weekly)}<p class="row"><a class="act alt" href="${ctx.url('how-it-works')}">How it works</a></p>`]);
 }
@@ -86,7 +86,7 @@ export function honest(A) {
 export function hub(H, sport, ctx) {
   const S = H.sports.find(s => s.id === sport), by = {}; for (const l of S.leagues.filter(l => ctx.url(l.id))) (by[l.country || ''] = by[l.country || ''] || []).push(l); const first = ['England', 'Europe', 'Spain', 'Italy', 'Germany', 'France'], at = c => first.includes(c) ? first.indexOf(c) : 9, groups = Object.entries(by).sort((a, b) => at(a[0]) - at(b[0]));
   return `<section class="band ground"><div class="in"><h1>${esc(S.name)}: what every team still needs</h1><div class="doors${groups.length < 2 ? ' one' : ''}">${groups.map(([c, L]) => `<div class="b-${S.skin}">${groups.length > 1 ? `<h3>${esc(cap(c))}</h3>` : ''}<ul>${L.map(l => leagueRow(l, ctx)).join('')}</ul></div>`).join('')}</div></div></section>
-  <section class="band paper"><div class="in"><h2>The games that change the most this week</h2>${tiles(S.big, ctx)}</div></section>`;
+  ${S.big.length ? `<section class="band paper"><div class="in"><h2>${H.soon ? 'The games that change the most this week' : 'The next big games'}</h2>${tiles(S.big, ctx)}</div></section>` : ''}`;
 }
 export function how(H, ctx) {
   const A = H.accuracy;

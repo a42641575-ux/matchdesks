@@ -1,20 +1,25 @@
 /* Every league on the site: where the results come from, the tie rules and the goals people ask about.
-   k = the place a team has to reach. verb goes into "What do Arsenal need to …". */
-/* The year the season starts. In August: change it, run "npm run prior" (see README), then "NEW_SEASON=1 npm run all". */
-export const YEAR = 2026;
-export const BRAZIL = 2027; // Brazil plays from January to December: change it every December
-const y1 = YEAR + 1, two = n => String(n).slice(2);
-export const SEASON = { file: two(YEAR) + two(y1), dash: `${YEAR}-${two(y1)}`, wiki: `${YEAR}–${two(y1)}`, fr: `${YEAR}-${y1}`, end: y1 };
+   k = the place a team has to reach. verb goes into "What do Arsenal need to …".
+
+   The season: nothing has to be changed by hand. From the day in TURN (month-day) on, the update looks for the next season of a league.
+   Until that season has its teams and games, the last table stays on the site. */
+export const TODAY = process.env.TODAY || new Date().toISOString().slice(0, 10);
+const TURN = { soccer: '07-10', phase: '08-28', brasileirao: '12-27', nfl: '05-20', nba: '08-20', hockey: '07-20', college: '10-10' };
+export const yearAt = (turn, day = TODAY) => +day.slice(0, 4) - (day.slice(5) < turn ? 1 : 0); // the year in which the season starts
+export const YEAR = yearAt(TURN.soccer);
+const two = n => String(n).slice(2), seasonOf = y => ({ file: two(y) + two(y + 1), dash: `${y}-${two(y + 1)}`, wiki: `${y}–${two(y + 1)}`, fr: `${y}-${y + 1}`, end: y + 1 });
 const top = (k, id, verb, short, why) => ({ id, k, verb, short, why });
 const title = (why = '') => top(1, 'title', 'win the league', 'Champions', why);
 
-const soccer = (id, name, country, goals, o) => ({ id, name, sport: 'soccer', country, season: SEASON.dash, unit: 'point', langs: ['en'], goals, ...o });
 const FD = (key, of) => ({ kind: 'csv', key, cal: of });
 const WIKI = (page, cal, host) => ({ kind: 'wiki', page, cal, host });
 const UEFA = page => ({ kind: 'uefa', page });
 const up = (k, places) => top(k, 'up', 'win automatic promotion', 'Promoted', places);
 
-export const LEAGUES = [
+/* all leagues as they are in the season that starts in the year YEAR. Brazil plays from January to December, so its season is the next calendar year */
+function season(YEAR) {
+  const y1 = YEAR + 1, BRAZIL = y1, SEASON = seasonOf(YEAR), soccer = (id, name, country, goals, o) => ({ id, name, sport: 'soccer', country, season: SEASON.dash, unit: 'point', langs: ['en'], goals, ...o });
+  const list = [
   soccer('premier-league', 'Premier League', 'England', [title(), top(4, 'top4', 'finish in the top four', 'Top four', 'The top four play in the Champions League.'), top(17, 'stay', 'stay up', 'Safe', 'The bottom three go down.')],
     { src: FD('premier-league', 'en.1'), rules: ['gd', 'gf', 'hp'], table: `${SEASON.wiki} Premier League`, window: [`${y1}-01-01`, `${y1}-02-01`], moves: 'English' }),
   soccer('la-liga', 'La Liga', 'Spain', [title(), top(4, 'top4', 'finish in the top four', 'Top four', 'The top four play in the Champions League.'), top(17, 'stay', 'stay up', 'Safe', 'The bottom three go down.')],
@@ -49,7 +54,7 @@ export const LEAGUES = [
   soccer('serie-b', 'Serie B', 'Italy', [up(2, 'The top two go up to Serie A.'), top(8, 'playoffs', 'reach the play-offs', 'Play-offs', 'Third to eighth play for one more place in Serie A.'), top(15, 'stay', 'stay up', 'Safe', 'The bottom three go down. The two teams above them can be sent into two extra games, so we count only the top fifteen as safe.')],
     { above: 'serie-a', fresh: [.95, 1.12], src: WIKI(`${SEASON.wiki} Serie B`, null), rules: ['hp', 'hd', 'gd', 'gf'], langs: ['it'] }),
   soccer('brasileirao', 'Brasileirão', 'Brazil', [title(), top(5, 'libertadores', 'reach the Libertadores', 'Libertadores', 'The top five play in the Copa Libertadores.'), top(16, 'stay', 'stay up', 'Safe', 'The bottom four go down.')],
-    { fresh: [.88, 1.1], src: WIKI(`${BRAZIL} Campeonato Brasileiro Série A`, null), rules: ['w', 'gd', 'gf', 'hp'], langs: ['pt'], names: { 'Vitória': 'Vitória' }, season: String(BRAZIL), y: BRAZIL - 1, model: { k: 32, tau: .12 } }),
+    { fresh: [.88, 1.1], src: WIKI(`${BRAZIL} Campeonato Brasileiro Série A`, null), rules: ['w', 'gd', 'gf', 'hp'], langs: ['pt'], names: { 'Vitória': 'Vitória' }, season: String(BRAZIL), model: { k: 32, tau: .12 } }),
 
   { id: 'nba', name: 'NBA', sport: 'nba', season: SEASON.dash, unit: 'win', src: { kind: 'nba' }, parts: ['Eastern Conference', 'Western Conference'], partShort: ['East', 'West'],
     goals: [top(6, 'top6', 'reach the playoffs directly', 'Top six', 'The top six of each conference go straight into the playoffs.'), top(10, 'top10', 'reach at least the play-in', 'Top ten', 'Seventh to tenth play extra games for the last two playoff places.'), top(1, 'first', 'finish first in the conference', 'First', 'First place plays at home in the first three rounds.')] },
@@ -71,13 +76,19 @@ export const LEAGUES = [
     ['mountain-west', 'Mountain West', 44, 'Mountain West', [4, 'Top four', 'finish in the top four', '']],
   ].map(([id, name, conf, long, ...g]) => ({ id, name, long, sport: 'college', season: SEASON.dash, unit: 'win', src: { kind: 'mbb', conf },
     goals: [top(1, 'first', 'finish first', 'First', ''), ...g.map(([k, short, verb, why]) => top(k, 'top' + k, verb, short, why))] })),
-];
+  ];
+  for (const l of list) { l.pop = POP[l.id] || .35; l.langs = l.langs || ['en']; l.y = YEAR; l.s = SEASON; l.tz = ZONE[l.id] || (l.sport === 'soccer' ? 'Europe/Paris' : 'America/New_York') } return list;
+}
 
 /* how much a league counts when the front page picks its games */
 const POP = { 'champions-league': 1.1, 'europa-league': .7, championship: .75, 'league-one': .45, 'league-two': .4, segunda: .5, 'serie-b': .5, brasileirao: .8, nfl: 1, nba: 1.3, nhl: 1.2, 'premier-league': 1, 'la-liga': 1, 'serie-a': .9, bundesliga: .9, 'ligue-1': .8, eredivisie: .6, 'primeira-liga': .6, botola: .6, tunisia: .4, 'big-ten': .7, sec: .7, acc: .7, 'big-12': .7, 'big-east': .65 };
-for (const l of LEAGUES) { l.pop = POP[l.id] || .35; l.langs = l.langs || ['en']; l.y = l.y || YEAR }
+/* the clocks of a league: kick-off times are written in this time and shown in the time of the visitor */
+const ZONE = { 'premier-league': 'Europe/London', championship: 'Europe/London', 'league-one': 'Europe/London', 'league-two': 'Europe/London', 'la-liga': 'Europe/Madrid', segunda: 'Europe/Madrid', 'serie-a': 'Europe/Rome', 'serie-b': 'Europe/Rome', bundesliga: 'Europe/Berlin', 'ligue-1': 'Europe/Paris', eredivisie: 'Europe/Amsterdam', 'primeira-liga': 'Europe/Lisbon', botola: 'Africa/Casablanca', tunisia: 'Africa/Tunis', brasileirao: 'America/Sao_Paulo' };
+const years = {}; export const seasonAt = y => years[y] || (years[y] = season(y));
+export const leagueAt = (id, y) => seasonAt(y).find(l => l.id === id); // a league in another season
+export const LEAGUES = seasonAt(YEAR).map(l => leagueAt(l.id, yearAt(TURN[l.id] || TURN[l.phase ? 'phase' : l.sport])));
 /* a finished week to show what the last days look like */
-export const EXAMPLE = { ...LEAGUES.find(l => l.id === 'sec'), id: 'sec-2026', name: 'SEC, 3 March 2026', season: '2025-26', example: true };
+export const EXAMPLE = { ...leagueAt('sec', 2025), id: 'sec-2026', name: 'SEC, 3 March 2026', season: '2025-26', example: true };
 
 export const SPORTS = { // words and order of the four desks
   soccer: { name: 'Soccer', path: 'soccer', leagues: ['premier-league', 'champions-league', 'la-liga', 'serie-a', 'bundesliga', 'ligue-1', 'championship', 'europa-league', ...LEAGUES.filter(l => l.sport === 'soccer').map(l => l.id)].filter((x, i, a) => a.indexOf(x) === i) },

@@ -75,7 +75,26 @@ export function boxes(c) {
   while (m = re.exec(c)) {
     const b = block(c.slice(m.index), /\{\{/), f = k => (b.match(new RegExp('\\|\\s*' + k + '\\s*=([^\\n]*)', 'i')) || ['', ''])[1].replace(/<!--.*?-->/g, ''), md = heads.filter(h => h[0] < m.index).pop(); if (!md) continue;
     const club = s => { const a = s.match(/\[\[([^\]|]*)(?:\|([^\]]*))?\]\]/), k = s.match(/fbaicon\|([A-Z]{3})/); return a ? { name: (a[2] || a[1]).trim(), c: k ? k[1] : '' } : null }, h = club(f('team1')), a = club(f('team2')), d = f('date').match(/(\d{4})\|(\d+)\|(\d+)/), s = plain(f('score')).match(/^(\d+)\s*[–\-−‒—]\s*(\d+)/);
-    if (h && a && d) out.push({ h: h.name, a: a.name, hc: h.c, ac: a.c, r: md[1], t: `${d[1]}-${d[2].padStart(2, '0')}-${d[3].padStart(2, '0')}`, x: s ? +s[1] : null, y: s ? +s[2] : null });
+    if (h && a && d) out.push({ h: h.name, a: a.name, hc: h.c, ac: a.c, r: md[1], hour: wikiHour(f('time')), t: `${d[1]}-${d[2].padStart(2, '0')}-${d[3].padStart(2, '0')}`, x: s ? +s[1] : null, y: s ? +s[2] : null });
+  }
+  return out;
+}
+/* The page of one club's season ("2026–27 FC Barcelona season") has a {{football box}} for every game, with the day and, once it is fixed, the hour. Cups and friendlies are told apart by their headings. */
+const MON = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' '), iso3 = (y, m, d) => m > 0 && m < 13 && d > 0 && d < 32 ? `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` : '';
+export function wikiDay(v) { // '3 January 2027', 'January 3, 2027', '{{Start date|2027|1|3|df=y}}', '2027-01-03'
+  v = v.replace(/\{\{\s*(?:date|small|nowrap|nobr)\s*\|([^{}|]*)\}\}/gi, '$1'); let m = v.match(/\|\s*(20\d\d)\s*\|\s*(\d{1,2})\s*\|\s*(\d{1,2})/); if (m) return iso3(m[1], +m[2], +m[3]); const s = plain(v).toLowerCase(), mon = x => MON.indexOf(x.slice(0, 3)) + 1;
+  if (m = s.match(/(\d{1,2})\s+([a-z]{3,9})\.?,?\s+(20\d\d)/)) return iso3(m[3], mon(m[2]), +m[1]); if (m = s.match(/([a-z]{3,9})\.?\s+(\d{1,2}),?\s+(20\d\d)/)) return iso3(m[3], mon(m[1]), +m[2]); return (s.match(/20\d\d-\d\d-\d\d/) || [''])[0];
+}
+export function wikiHour(v) { // '21:00 [[Central European Time|CET]] ([[UTC+01:00|UTC+1]])', '{{UTZ|16:15|1}}', '--:-- CET' (not fixed yet)
+  const s = clean(v).replace(/UTC\s*[+−–-]?\s*\d{1,2}(:\d\d)?/gi, ''), m = s.match(/(?:^|[^\d:.])(\d{1,2})[:.](\d\d)(?!\d)\s*([ap])?\.?m?\b/i); if (!m) return ''; let h = +m[1]; if (/p/i.test(m[3] || '') && h < 12) h += 12; if (/a/i.test(m[3] || '') && h === 12) h = 0; if (h > 23 || +m[2] > 59 || (!h && !+m[2])) return ''; return String(h).padStart(2, '0') + ':' + m[2];
+}
+const NOT_LEAGUE = /\bcups?\b|copa|coupe|pokal|coppa|beker|ta[çc]a|super|champions|europa|conference|friendl|pre-?season|mid-?season|trophy|shield|trof[eé]o|troph[eé]e|play-?offs?|tournament|tour\b|women|under-|reserve|academy|\bu\d\d/i;
+export function clubGames(c) { // [{day, hour, h, a, x, y}]
+  const heads = [...c.matchAll(/^(={2,5})\s*(.+?)\s*\1\s*(?:<!--.*)?$/gm)].map(m => [m.index, m[1].length, plain(m[2])]), out = [], re = /\{\{\s*(?:#invoke:\s*)?football\s?box[^|{}]*\|/gi; let m, k = 0; const path = [];
+  while (m = re.exec(c)) {
+    while (k < heads.length && heads[k][0] < m.index) { const [, l, t] = heads[k++]; path.length = l - 2; path[l - 2] = t } if (path.some(t => t && NOT_LEAGUE.test(t))) continue;
+    const b = block(c.slice(m.index, m.index + 6000), /\{\{/); if (!b) continue; const p = params(b), club = v => ({ name: plain(v || ''), link: link1(v || '') }), day = wikiDay(p.date || ''), h = club(p.team1), a = club(p.team2), s = plain(p.score || '').match(/^(\d+)\s*[–\-−‒—]\s*(\d+)/);
+    if (day && h.name && a.name) out.push({ day, hour: wikiHour(p.time || ''), h, a, x: s ? +s[1] : null, y: s ? +s[2] : null });
   }
   return out;
 }
