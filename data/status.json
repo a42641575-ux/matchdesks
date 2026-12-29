@@ -1,0 +1,185 @@
+{
+ "leagues": {
+  "premier-league": {
+   "last": "2026-12-21",
+   "played": 160,
+   "left": 220,
+   "note": ""
+  },
+  "la-liga": {
+   "last": "2026-12-21",
+   "played": 172,
+   "left": 208,
+   "note": ""
+  },
+  "serie-a": {
+   "last": "2026-12-20",
+   "played": 160,
+   "left": 220,
+   "note": ""
+  },
+  "bundesliga": {
+   "last": "2026-12-20",
+   "played": 126,
+   "left": 180,
+   "note": ""
+  },
+  "ligue-1": {
+   "last": "2026-12-13",
+   "played": 126,
+   "left": 180,
+   "note": ""
+  },
+  "nba": {
+   "last": "2026-12-27",
+   "played": 477,
+   "left": 753,
+   "note": ""
+  },
+  "nhl": {
+   "last": "2026-12-27",
+   "played": 618,
+   "left": 726,
+   "note": ""
+  },
+  "nfl": {
+   "last": "2026-12-27",
+   "played": 239,
+   "left": 33,
+   "note": ""
+  },
+  "big-ten": {
+   "last": "2026-12-27",
+   "played": 18,
+   "left": 162,
+   "note": ""
+  },
+  "sec": {
+   "last": "2026-12-27",
+   "played": 0,
+   "left": 144,
+   "note": ""
+  },
+  "acc": {
+   "last": "2026-12-27",
+   "played": 0,
+   "left": 162,
+   "note": ""
+  },
+  "big-12": {
+   "last": "2026-12-27",
+   "played": 0,
+   "left": 144,
+   "note": ""
+  },
+  "big-east": {
+   "last": "2026-12-27",
+   "played": 10,
+   "left": 100,
+   "note": ""
+  },
+  "atlantic-10": {
+   "last": "2026-12-27",
+   "played": 0,
+   "left": 126,
+   "note": ""
+  },
+  "mac": {
+   "last": "2026-12-27",
+   "played": 23,
+   "left": 109,
+   "note": ""
+  },
+  "american": {
+   "last": "2026-12-27",
+   "played": 0,
+   "left": 117,
+   "note": ""
+  },
+  "pac-12": {
+   "last": "2026-12-27",
+   "played": 0,
+   "left": 72,
+   "note": ""
+  },
+  "mountain-west": {
+   "last": "2026-12-27",
+   "played": 0,
+   "left": 90,
+   "note": ""
+  },
+  "eredivisie": {
+   "last": "2026-12-20",
+   "played": 151,
+   "left": 155,
+   "note": ""
+  },
+  "primeira-liga": {
+   "last": "2026-12-27",
+   "played": 136,
+   "left": 170,
+   "note": ""
+  },
+  "tunisia": {
+   "last": "2026-12-26",
+   "played": 91,
+   "left": 149,
+   "note": ""
+  },
+  "botola": {
+   "last": "2026-12-21",
+   "played": 76,
+   "left": 164,
+   "note": ""
+  },
+  "championship": {
+   "last": "2026-12-26",
+   "played": 276,
+   "left": 276,
+   "note": ""
+  },
+  "league-one": {
+   "last": "2026-12-26",
+   "played": 244,
+   "left": 308,
+   "note": ""
+  },
+  "league-two": {
+   "last": "2026-12-26",
+   "played": 250,
+   "left": 302,
+   "note": ""
+  },
+  "segunda": {
+   "last": "2026-12-21",
+   "played": 208,
+   "left": 254,
+   "note": ""
+  },
+  "serie-b": {
+   "last": "2026-12-19",
+   "played": 178,
+   "left": 202,
+   "note": ""
+  },
+  "brasileirao": {
+   "last": "",
+   "played": 0,
+   "left": 380,
+   "note": ""
+  },
+  "champions-league": {
+   "last": "2026-12-09",
+   "played": 108,
+   "left": 36,
+   "note": ""
+  },
+  "europa-league": {
+   "last": "2026-12-10",
+   "played": 108,
+   "left": 36,
+   "note": ""
+  }
+ },
+ "built": "2026-12-29T01:29:01.835Z"
+}

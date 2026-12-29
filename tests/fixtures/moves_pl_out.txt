@@ -1,0 +1,20 @@
+a:Karl Hein>Werder Bremen~,Leandro Trossard>Beşiktaş$15.3m,Gabriel Jesus>Barcelona$8.6m,Fábio Vieira>Hamburger SV$8.6m
+b:Donyell Malen>Roma$21.6m,Enzo Barrenechea>Benfica$10.4m,Sil Swinkels>Sheffield Wednesday,Louie Barry>Sheffield Wednesday,Lewis Dobbin>Southampton$9m,Yeimar Mosquera>Vitória de Guimarães,Kerr Smith>Inverness Caledonian Thistle~,Lucas Digne>Paris Saint-Germain$8.5m,Ollie Watkins>Al-Hilal$51m
+c:Archie Harris>Wigan Athletic,Enes Ünal>Getafe~,Will Dennis>Milton Keynes Dons
+d:Ethan Brierley>Huddersfield Town,Ryan Trevitt>Wigan Athletic~,Conor McManus>Gillingham
+e:Jeremy Sarmiento>Middlesbrough,Zane Albarus>Gillingham~,Jacob Slater>Tranmere Rovers~,Diego Coppola>Paris FC,Joël Veltman>West Ham United~,Igor Julio>Burnley,Caylan Vickers>Burton Albion
+f:Jimmy-Jay Morgan>West Bromwich Albion$4m,Marc Cucurella>Real Madrid$47.5m,Jimi Tauriainen>Horsens~,Trevoh Chalobah>Como$25.7m,Jeremiah Berkeley-Agyepong>Reading,Omari Kellyman>Strasbourg$5.1m,David Datro Fofana>Servette$2.5m,Marc Guiu>RB Leipzig$14.6m,Deivid Washington>Strasbourg$6.86m
+g:Bradley Collins>Bristol City~
+h:Craig Farquhar>Barnet~,Jackson Izquierdo>Crawley Town~,Danny Imray>Wrexham,David Ozoh>Derby County,Joe Whitworth>Wigan Athletic
+i:Isaac Heath>Cambridge United~,Francis Okoronkwo>Doncaster Rovers~,Reece Welch>Bradford City~,Tyler Onyango>Sheffield Wednesday~,Roman Dixon>Walsall~,Beto>Fiorentina$14.6m,Nathan Patterson>Torino
+j:Raúl Jiménez>Wolverhampton Wanderers~,Olly Sanderson>Stevenage~,Harvey Araujo>Burton Albion
+k:Ivor Pandur>Rangers$6m,Aidon Shehu>Panathinaikos$2.5m,Akin Famewo>Bolton Wanderers,Kasey Palmer>Luton Town,Kyle Joseph>Middlesbrough,Abu Kamara>Portsmouth,Enis Destan>Konyaspor,Cody Drameh>Genoa$3.4m
+l:Arijanet Muric>Sassuolo,Leon Ayinde>Doncaster Rovers~,Elkan Baggott>Millwall,Conor Chaplin>Leicester City~,Conor Townsend>West Bromwich Albion~,Wes Burns>Leicester City,George Hirst>Stoke City
+m:Isaac Schmidt>Young Boys,Jack Harrison>New England Revolution,Sam Byram>Middlesbrough~
+n:Trent Koné-Doherty>Molde~,Ibrahima Konaté>Real Madrid~,Luca Stephenson>Bolton Wanderers,Mohamed Salah>Trabzonspor~,Curtis Jones>Inter Milan$30m,Stefan Bajcetic>Celta Vigo
+o:Bernardo Silva>Real Madrid~,Isaac Smith>Barnsley,Nathan Aké>Fenerbahçe$7m,Jahmai Simpson-Pusey>1. FC Köln,Reigan Heskey>1. FC Köln$8m,Matty Warhurst>Northampton Town,John Stones>Inter Milan~,Finley Burns>Wigan Athletic~,Rodri>Barcelona$65m,Tijjani Reijnders>Al-Qadsiah$52m,Issa Kaboré>Wrexham
+p:Rasmus Højlund>Napoli$38m,Casemiro>Inter Miami~,Tyler Fredricson>Lausanne-Sport,Sonny Aljofree>Rotherham United~,Radek Vítek>Middlesbrough,Ethan Williams>Peterborough United,Ethan Ennis>Stockport County,Toby Collyer>West Bromwich Albion
+q:Anthony Gordon>Barcelona$69.3m,Charlie McArthur>York City~,Kieran Trippier>Wolverhampton Wanderers~,Joe White>Crewe Alexandra~,John Ruddy>Wolverhampton Wanderers~
+r:Angus Gunn>San Jose Earthquakes~,Danny Anisjko>Chesterfield~
+s:Harrison Jones>Peterborough United,Zak Johnson>York City,Dan Neil>Rangers~,Nazariy Rusyn>Karpaty Lviv$600k,Eliezer Mayenda>Rennes$22m,Timothée Pembélé>Le Havre,Ahmed Abdullahi>Eyüpspor,Anthony Patterson>Wrexham,Dennis Cirkin>Queens Park Rangers~,Luís Semedo>Clermont
+t:Pele Arganese-McDermott>Crawley Town~,Matthew Craig>Port Vale~,Alejo Véliz>Bahia,Alfie Devine>Preston North End,Will Lankshear>Middlesbrough$10m,Manor Solomon>West Ham United$5m,Ashley Phillips>Middlesbrough,Cristian Romero>Atlético Madrid$34.2m,Djed Spence>Inter Milan$25.6m

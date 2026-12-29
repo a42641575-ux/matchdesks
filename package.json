@@ -1,55 +1,11 @@
-{
-  "name": "mapleboard",
-  "version": "0.1.0",
-  "private": true,
+{ "name": "matchdesks", "private": true, "type": "module", "engines": { "node": ">=20" },
   "scripts": {
-    "dev": "next dev",
-    "vercel-build": "node scripts/vercel-build.mjs",
-    "pages:build": "npx @opennextjs/cloudflare build",
-    "cf:build": "opennextjs-cloudflare build",
-    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "build": "next build",
-    "build:render": "node scripts/render-build.mjs",
-    "start": "node scripts/start.mjs",
-    "lint": "eslint",
-    "postinstall": "node scripts/with-direct-url.mjs npx prisma generate",
-    "db:seed": "tsx prisma/seed.ts",
-    "db:seed-feed": "tsx prisma/seed-feed.ts",
-    "db:migrate": "prisma migrate dev",
-    "db:studio": "prisma studio",
-    "index:backfill": "tsx scripts/backfill-indexing.ts",
-    "canonical:flip": "tsx scripts/flip-canonical.ts",
-    "collect:jobs:batch2": "tsx scripts/collect-jobs-batch2.ts",
-    "export:jobs:batch2": "tsx scripts/export-jobs-batch2.ts",
-    "validate:jobs:batch2": "tsx scripts/validate-jobs-batch2.ts",
-    "import:jobbank": "tsx scripts/import-jobbank-csv.ts",
-    "import:csv": "tsx scripts/import-csv.ts"
-  },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
-  },
-  "dependencies": {
-    "@prisma/client": "^6.19.3",
-    "@opennextjs/cloudflare": "^1.20.2",
-    "csv-parse": "^7.0.1",
-    "next": "16.2.11",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "zod": "^4.4.3"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "dotenv": "^17.4.2",
-    "eslint": "^9",
-    "eslint-config-next": "16.2.11",
-    "prisma": "^6.19.3",
-    "tailwindcss": "^4",
-    "tsx": "^4.22.5",
-    "typescript": "^5",
-    "wrangler": "^4.86.0"
-  }
-}
+    "update": "node scripts/update.mjs && node scripts/history.mjs",
+    "make": "node scripts/make.mjs",
+    "make-all": "OPEN=all node scripts/make.mjs",
+    "check": "node scripts/check.mjs",
+    "all": "node scripts/update.mjs && node scripts/history.mjs && node scripts/make.mjs && node scripts/check.mjs",
+    "see": "npx --yes serve dist",
+    "prior": "node scripts/prior.mjs last-season",
+    "test": "node tests/wiki.test.mjs && node tests/rules.test.mjs && node scripts/check.mjs"
+  } }

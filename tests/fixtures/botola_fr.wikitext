@@ -1,0 +1,35 @@
+{{Foot classement début|titre=Botola Pro 2026-2027|mise à jour=21 décembre 2026}}
+{{Foot classement|1|[[Club omnisports de Meknès|CO Meknès]]|20|10|6|2|2|15|8|bgcolor={{fc|ldc}}}}
+{{Foot classement|2|[[Kawkab Athlétique Club de Marrakech|KAC Marrakech]]|20|10|6|2|2|11|8|bgcolor={{fc|ldc}}}}
+{{Foot classement|3|[[Wydad Athletic Club (football)|Wydad AC]]|18|9|5|3|1|12|4|bgcolor={{fc|c3}}}}
+{{Foot classement|4|[[Ittihad Riadhi de Tanger|IR Tanger]]|17|11|5|2|4|11|12}}
+{{Foot classement|5|[[Hassania Union Sport d'Agadir|HUS Agadir]]|15|11|4|3|4|18|17}}
+{{Foot classement|6|[[Renaissance sportive de Berkane|RS Berkane]]|14|8|3|5|0|10|5}}
+{{Foot classement|7|[[Association sportive des forces armées royales (football)|AS FAR]]|14|8|4|2|2|10|6}}
+{{Foot classement|8|[[Fath Union Sports|Fath US]]|13|10|3|4|3|9|8}}
+{{Foot classement|9|[[Raja Club Athletic|Raja CA]]|12|8|3|3|2|9|8}}
+{{Foot classement|10|[[Maghreb Association sportive|Maghreb AS]] {{Tenant du titre}}|12|8|3|3|2|6|5}}
+{{Foot classement|11|[[Difaâ Hassani d'El Jadida|DH Jadida]]|11|9|3|2|4|16|18}}
+{{Foot classement|12|[[Union Touarga Sports|US Touarga]]|11|11|3|2|6|6|9}}
+{{Foot classement|13|[[Union Sportive Amal Tiznit|US Amal Tiznit]] {{Promu}}|9|9|2|3|4|10|14|bgcolor={{fc|barrage de relégation}}}}
+{{Foot classement|14|[[Widad Sportive de Témara|WS Témara]] {{Promu}}|8|9|2|2|5|9|12|bgcolor={{fc|barrage de relégation}}}}
+{{Foot classement|15|[[Moghreb Athlétic de Tétouan|MA Tétouan]] {{Promu}}|7|10|1|4|5|4|12|bgcolor={{fc|relégué}}}}
+{{Foot classement|16|[[Renaissance Club Athletic Zemamra|RCA Zemamra]]|4|11|0|4|7|8|18|bgcolor={{fc|relégué}}}}
+{{Foot résultat début|mise à jour=21 décembre 2026|[[Association sportive des forces armées royales (football)|ASF]]|[[Club omnisports de Meknès|COM]]|[[Difaâ Hassani d'El Jadida|DHJ]]|[[Fath Union Sports|FUS]]|[[Hassania Union Sport d'Agadir|HUSA]]|[[Ittihad Riadhi de Tanger|IRT]]|[[Kawkab Athlétique Club de Marrakech|KACM]]|[[Moghreb Athlétic de Tétouan|MAT]]|[[Maghreb Association sportive|MAS]]|[[Renaissance sportive de Berkane|RSB]]|[[Raja Club Athletic|RCA]]|[[Renaissance Club Athletic Zemamra|RCAZ]]|[[Union Sportive Amal Tiznit|USAT]]|[[Union Touarga Sports|UTS]]|[[Wydad Athletic Club (football)|WAC]]|[[Widad Sportive de Témara|WST]]}}
+{{Foot résultat|[[Association sportive des forces armées royales (football)|AS FAR]]|XXX|-|3-1|-|-|2-0|-|-|-|-|1-2|-|-|-|-|1-0}}
+{{Foot résultat|[[Club omnisports de Meknès|CO Meknès]]|0-0|XXX|-|-|-|-|0-1|-|-|-|3-2|1-0|-|1-0|-|-}}
+{{Foot résultat|[[Difaâ Hassani d'El Jadida|DH Jadida]]|-|2-6|XXX|-|2-0|-|-|4-1|-|-|-|-|-|1-1|0-2|-}}
+{{Foot résultat|[[Fath Union Sports|Fath US]]|-|-|2-0|XXX|1-0|0-0|-|-|-|-|1-1|-|0-1|-|-|-}}
+{{Foot résultat|[[Hassania Union Sport d'Agadir|HUS Agadir]]|2-2|2-1|-|-|XXX|-|-|-|1-2|2-2|-|-|-|-|-|2-1}}
+{{Foot résultat|[[Ittihad Riadhi de Tanger|IR Tanger]]|-|-|-|-|1-0|XXX|-|1-1|2-1|1-3|-|1-0|-|1-0|-|-}}
+{{Foot résultat|[[Kawkab Athlétique Club de Marrakech|KAC Marrakech]]|-|-|1-1|-|2-3|2-1|XXX|1-0|-|-|-|-|-|-|2-1|-}}
+{{Foot résultat|[[Moghreb Athlétic de Tétouan|MA Tétouan]]|-|0-1|-|0-0|-|-|-|XXX|-|0-0|-|-|-|1-0|-|0-3}}
+{{Foot résultat|[[Maghreb Association sportive|Maghreb AS]]|-|-|-|1-0|-|-|-|-|XXX|0-0|0-0|2-1|-|-|-|-}}
+{{Foot résultat|[[Renaissance sportive de Berkane|RS Berkane]]|1-0|-|-|-|-|-|-|-|-|XXX|2-0|2-2|-|-|-|-}}
+{{Foot résultat|[[Raja Club Athletic|Raja CA]]|-|-|-|-|1-1|2-0|-|-|-|-|XXX|1-0|-|-|-|-}}
+{{Foot résultat|[[Renaissance Club Athletic Zemamra|RCA Zemamra]]|-|-|-|0-1|2-5|-|0-0|-|-|-|-|XXX|-|-|1-3|1-1}}
+{{Foot résultat|[[Union Sportive Amal Tiznit|US Amal Tiznit]]|-|1-2|2-5|-|-|1-3|0-1|1-1|-|-|-|1-1|XXX|-|-|-}}
+{{Foot résultat|[[Union Touarga Sports|US Touarga]]|0-1|-|-|2-1|-|-|2-0|-|-|0-0|-|-|0-2|XXX|0-1|-}}
+{{Foot résultat|[[Wydad Athletic Club (football)|Wydad AC]]|-|0-0|-|-|-|-|-|1-0|0-0|-|-|-|1-1|-|XXX|3-0}}
+{{Foot résultat|[[Widad Sportive de Témara|WS Témara]]|-|-|-|3-3|-|-|0-1|-|1-0|-|-|-|-|0-1|-|XXX}}
+{{Foot résultat fin}}

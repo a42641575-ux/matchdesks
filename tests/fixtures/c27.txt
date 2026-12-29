@@ -1,0 +1,18 @@
+T AEK Athens,GRE|Arsenal,ENG|Aston Villa,ENG|Atlético Madrid,ESP|Barcelona,ESP|Bayern Munich,GER|Bodø/Glimt,NOR|Borussia Dortmund,GER|Club Brugge,BEL|Como,ITA|Fenerbahçe,TUR|Feyenoord,NED|Galatasaray,TUR|Inter Milan,ITA|LASK,AUT|Lens,FRA|Lille,FRA|Liverpool,ENG|Manchester City,ENG|Manchester United,ENG|Napoli,ITA|PSV Eindhoven,NED|Paris Saint-Germain,FRA|Porto,POR|RB Leipzig,GER|Real Betis,ESP|Real Madrid,ESP|Roma,ITA|Sabah,AZE|Shakhtar Donetsk,UKR|Slavia Prague,CZE|Slovan Bratislava,SVK|Sporting CP,POR|VfB Stuttgart,GER|Viking,NOR|Villarreal,ESP
+C Paris Saint-Germain 132|Bayern Munich 147.5|Real Madrid 144.5|Liverpool 130|Inter Milan 127|Manchester City 125.5|Arsenal 119|Barcelona 113.25|Atlético Madrid 104.75|Borussia Dortmund 100.75|Roma 97.75|Sporting CP 84|Aston Villa 83|Porto 80.75|Manchester United 76.5|Club Brugge 75.25|Real Betis 74.5|PSV Eindhoven 71.25|Feyenoord 71|Lille 68.75|Bodø/Glimt 64|Napoli 63|RB Leipzig 61|Villarreal 59|Fenerbahçe 57.75|Shakhtar Donetsk 56.25|Galatasaray 53.5|Slavia Prague 44|Slovan Bratislava 36|VfB Stuttgart 27.5|AEK Athens 24|LASK 21|Como 19.989|Lens 16.699|Viking 8.247|Sabah 6
+1:2026-09-08 AO10 IC23 Hj32 XS02 QZ23 aN21
+1:2026-09-09 EL51 hi31 RD21 Wf61 gM31 UB01
+1:2026-09-10 Kb11 Vd11 JY41 FG50 Tc40 eP23
+2:2026-10-13 Pg02 ce20 BQ30 DT20 NI34 ME14 YV10 iF33 jU31
+2:2026-10-14 LJ32 OR36 ba34 CK60 dA31 GH10 SW24 ZX32 fh03
+3:2026-10-20 Ke22 cH12 bf40 XV01 Rj43 SA51 WE42 UG43 hD11
+3:2026-10-21 JT41 QM24 Ci31 IP30 FB22 Nd10 aY41 ZL10 gO23
+4:2026-11-03 dg01 Mh20 DF02 EC30 LN03 GQ00 Of40 Tb32 jW06
+4:2026-11-04 Aa23 KR32 HZ21 XU41 VI12 YS23 PJ19 eB12 ic41
+5:2026-11-24 GO10 MC10 BH11 JA10 LX01 SU22 YP31 aV51 fZ02
+5:2026-11-25 cE14 ej01 Di20 IR03 Nh20 dK01 QF21 Wb22 gT22
+6:2026-12-08 iL32 jc42 AM33 bg00 CW11 ES21 Fe35 TY11 UI21
+6:2026-12-09 ZJ00 fd03 Ba24 HN21 OK22 RX12 VD11 PG40 hQ01
+7:2027-01-19 GD ML Ab CH NR Xe Qf aO hI
+7:2027-01-20 Kj cU JW TF Yd PS ZB gE iV
+8:2027-01-27 Bc bQ DK HA IG FZ EJ da LY OX RP Sg WM Vh eC Ui jT fN

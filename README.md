@@ -1,44 +1,75 @@
-# MatchDesks
+# Matchdesks
 
-**MatchDesks** is a Canada-wide job board (production domain: [https://matchdesks.com](https://matchdesks.com)). Built with Next.js (App Router) + TypeScript + Tailwind + Prisma/PostgreSQL. Server-rendered job pages with `schema.org` JobPosting JSON-LD for Google for Jobs, Canada-compliant post-a-job form (mandatory salary range + AI-screening disclosure), and a fraud-reporting system with a published policy.
+"What does your team still need?" for soccer, the NFL, the NBA, the NHL and college basketball, in English, Spanish, Portuguese, German, French and Italian. Plain files, no database, no server, no packages to install. Node 20 or newer is enough.
 
-> The public site URL is controlled by `NEXT_PUBLIC_SITE_URL` (see `.env`), which feeds canonical URLs, `sitemap.xml`, `robots.txt`, and JSON-LD. Set it to your production domain in every environment.
+## See it on this computer
 
----
+    npm run make-all
+    npm run see
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Then open http://localhost:3000. `make-all` shows every page. `npm run make` shows only the pages whose day has come (see "The waves").
 
-## Getting Started
+## Get new numbers by hand
 
-First, run the development server:
+    npm run all
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+This fetches results, squads and moves, adds this week to every team's season line, makes the pages and checks them. If a source does not answer, or its numbers do not add up, the last good file stays. `scripts/check.mjs` stops the whole update when a page is broken, so yesterday's site stays online.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## How it goes online
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+matchdesks.com is served by the Cloudflare Worker `matchdesks`, which builds itself from this repository: build `node scripts/make.mjs && node scripts/check.mjs`, deploy `npx wrangler deploy`, other branches `npx wrangler versions upload`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Branch `sports` gives a test address at Cloudflare (it ends in `workers.dev`, search engines are told to stay away). matchdesks.com does not change.
+- Branch `main` is matchdesks.com. It only changes after the owner has looked at the test address and said yes.
+- The tag `old-job-board` is the last version of the old site. That is the way back.
+- `.github/workflows/daily.yml` ("New numbers") runs twice a day (09:20 and 17:20 UTC) and after every change of the code. The first time matchdesks.com shows this site it writes `data/live.json`: that day is day 0.
 
-## Learn More
+Pages of the old job board answer "not found" (404). That is on purpose: they have no matching page here, and sending them all to the front page is what Google advises against.
 
-To learn more about Next.js, take a look at the following resources:
+## The waves
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+A new site with a thousand pages on its first day looks strange to Google. So everything is built, and opens by itself, counted from day 0 (`plan.mjs`):
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- day 0: front page, the big leagues, their teams and predictors, the playoff brackets (about 400 pages, English)
+- day 7: how many points are needed, the rules, the college brackets, the smaller leagues
+- day 14: Spanish and Portuguese
+- day 21: German, French, Italian, the greatest escapes and collapses
 
-## Deploy on Vercel
+To open a wave earlier, make its `day` smaller in `plan.mjs`. After every update the job tells Bing, Yandex, Naver and Seznam which pages changed (IndexNow, the key is the text file in `public/`). Google reads the sitemaps, one for each language, with the true date of every change.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## What happens by itself
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- From January: the lists of winter moves appear as soon as Wikipedia has them. Until then the pages show last summer.
+- When a league has 16 games or fewer left (NFL: last weekend, college: last week), its pages switch from "many tries" to "every possible ending".
+- On the last matchday in soccer the team pages say what a win, a draw and a defeat make sure of.
+- Every Monday each team gets one more point on its season line, and `/week/` shows the biggest jumps and falls.
+- Marks like "Result not in yet" go away with the next update.
+
+## The year
+
+`YEAR_PLAN` in `plan.mjs` has the dates. Four things need a hand:
+
+- August: `leagues.mjs`, change `YEAR`. Look over the goals and tie rules, some change every year (Champions League places, number of teams). Put last season's files in a folder `last-season` (names are in `scripts/prior.mjs`), run `npm run prior`, then `NEW_SEASON=1 npm run all`. Add last season to `data/old/` (one line per goal and league).
+- December: change `BRAZIL` in `leagues.mjs` when Wikipedia has the page of the new championship.
+- March: the college tournaments. `BRACKET` in `src/extra.js` holds city, dates and byes. Compare them with the announcement of each conference.
+- Not built yet: rugby (Six Nations, February), national teams (Euro 2028 qualifying, March; Africa Cup, June; Women's World Cup, June), cricket (IPL, March).
+
+## Tests
+
+    npm test
+
+Reads made-up Wikipedia pages in the real formats, compares the tie rules with real final tables (Spain, Italy, Champions League), checks the last-matchday rule and "Show me how", then looks at every page.
+
+## Where things are
+
+- `leagues.mjs`: every league, its rules, its goals, its languages, where its results come from
+- `plan.mjs`: the waves, the year, the contact address
+- `src/words/`: every sentence, one file for each language
+- `src/engine.js`: plays the season and orders the tables. `src/exact.js`: looks at every ending. `src/last.js`: the last matchday. `src/path.js`: "Show me how". `src/calc.js`: numbers for the pages
+- `src/team.js`, `league.js`, `extra.js`: the pages as text. `src/addresses.js`: every address. `src/client.js`: what happens after a tap. `src/style.css`: the look
+- `scripts/`: update, season lines, strength of teams, pictures for sharing, calendars and boxes, making and checking the pages, going online
+- `data/`: the last good numbers. `data/old/`: the points of old seasons. `tests/`: the tests and the first data
+
+## Sources that must stay named on the site
+
+SportsDataverse and nflverse (CC BY 4.0), Wikipedia (CC BY-SA 4.0). They are on `/how-it-works/` and in the footer.
