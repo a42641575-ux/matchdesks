@@ -1,9 +1,9 @@
 {
  "leagues": {
   "premier-league": {
-   "last": "2026-12-21",
-   "played": 160,
-   "left": 220,
+   "last": "2026-12-27",
+   "played": 170,
+   "left": 210,
    "note": ""
   },
   "la-liga": {
@@ -181,17 +181,17 @@
    "note": ""
   }
  },
- "built": "2026-12-29T01:54:57.906Z",
+ "built": "2026-12-29T01:58:53.864Z",
  "log": [
-  "premier-league: Wikipedia's results and table differ (Arsenal 11/5/1, Aston Villa 7/7/3, Bournemouth 6/5/6)",
-  "premier-league: 160 games, 220 left, last 2026-12-21",
-  "la-liga: no grid or no table on Wikipedia",
+  "premier-league: 10 newer results from Wikipedia",
+  "premier-league: 170 games, 210 left, last 2026-12-27",
+  "la-liga: 0 newer results from Wikipedia",
   "la-liga: 172 games, 208 left, last 2026-12-21",
-  "serie-a: Wikipedia's results and table differ (Atalanta 6/5/5, Bologna 7/4/5, Cagliari 5/2/9)",
+  "serie-a: 0 newer results from Wikipedia",
   "serie-a: 160 games, 220 left, last 2026-12-20",
-  "bundesliga: no grid or no table on Wikipedia",
+  "bundesliga: 0 newer results from Wikipedia",
   "bundesliga: 126 games, 180 left, last 2026-12-20",
-  "ligue-1: no grid or no table on Wikipedia",
+  "ligue-1: 0 newer results from Wikipedia",
   "ligue-1: 126 games, 180 left, last 2026-12-13",
   "eredivisie: 151 games, 155 left, last 2026-12-20",
   "primeira-liga: 138 games, 168 left, last 2026-12-28",
