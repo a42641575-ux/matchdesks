@@ -72,7 +72,7 @@ export function game(D, g, picks, vals, extra = '', grouped = false) { // groupe
   const r = D.L.rem[g], [h, a] = r, soccer = D.L.sport === 'soccer', on = picks[g], first = soccer ? [0, h] : [2, a], last = soccer ? [2, a] : [0, h];
   const best = vals ? Math.max(...vals.filter(v => v >= 0)) : -1, spread = vals ? best - Math.min(...vals.filter(v => v >= 0)) : 0;
   const b = (o, label) => `<button type="button" data-g="${g}" data-o="${o}" aria-pressed="${on === o}"${vals && vals[o] === best && spread > 4 ? ' class="best"' : ''}><span>${esc(label)}</span>${vals ? `<b>${vals[o] < 0 ? '\u00a0' : tight(vals[o])}</b>` : ''}</button>`;
-  return `<li class="gm"><p><b>${esc(versus(D, g))}</b> ${late(D, r) ? `<span>${T.watch.late}</span>` : D.L.dated && when(D.L, r, grouped) ? `<span>${when(D.L, r, grouped)}</span>` : ''}</p><div class="bt">${b(first[0], brief(D, first[1]))}${soccer ? b(1, T.watch.draw) : ''}${b(last[0], brief(D, last[1]))}</div>${extra}</li>`;
+  return `<li class="gm"><p><b>${esc(versus(D, g))}</b> ${late(D, r) ? `<span>${T.watch.late}</span>` : (D.L.dated || r[2] >= 0) && when(D.L, r, grouped) ? `<span>${when(D.L, r, grouped)}</span>` : ''}</p><div class="bt">${b(first[0], brief(D, first[1]))}${soccer ? b(1, T.watch.draw) : ''}${b(last[0], brief(D, last[1]))}</div>${extra}</li>`;
 }
 /* whose clock is it? The ready-made page names the time zone, the browser shows the visitor's own time */
 export const zoneNote = (D, list) => { const R = list.map(g => D.L.rem[g]), hour = R.some(r => r[4] > 0), open = R.some(r => r[2] >= 0 && r[4] === -1); return hour || open ? `<p class="note">${hour ? `<span data-mine${isMine() ? '' : ' hidden'}>${T.watch.mine} </span>` : ''}${open ? T.watch.open : ''}</p>` : '' };

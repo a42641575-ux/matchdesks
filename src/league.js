@@ -25,7 +25,7 @@ export function league(D, st, ctx) {
   ${map(D, st.part, g, ctx)}
   <p class="note">${W.note(esc(V), esc(why(D.def, g)))}</p>${door.first}`) +
     (left ? band(`${setBar(D, st.picks, ctx)}<h2>${D.L.dated ? W.set : W.setBig}</h2><p>${W.tap}</p>
-  ${byDay.map(([d, l, open]) => `${d >= 0 ? `<h3>${open ? cap(T.about(day(d, us, D.L.y))) : day(d, us, D.L.y)}</h3>` : ''}<ul class="gl sm">${l.map(i => game(D, i, st.picks, null, tell(i), true)).join('')}</ul>`).join('')}${D.L.dated ? zoneNote(D, byDay.flatMap(x => x[1])) : ''}
+  ${byDay.map(([d, l, open]) => `${d >= 0 ? `<h3>${open ? cap(T.about(day(d, us, D.L.y))) : day(d, us, D.L.y)}</h3>` : ''}<ul class="gl sm">${l.map(i => game(D, i, st.picks, null, tell(i), D.L.dated)).join('')}</ul>`).join('')}${zoneNote(D, byDay.flatMap(x => x[1]))}
   ${D.L.dated && !st.more && C.watch > shown ? `<p class="tabs"><button type="button" data-more>${W.more}</button></p>` : ''}`) : '') +
     (who ? band(`<h2>Who needs what to ${esc(V)}</h2><p>${left} games are left, so there are ${T.num(2 ** left)} ways the season can end. We looked at every one.</p>${D.C.who[st.part][g]}`) : '') +
     band(`<h2>${s === 'nfl' ? 'The table now' : W.needed(u, esc(V))}</h2>

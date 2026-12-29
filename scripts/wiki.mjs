@@ -88,7 +88,7 @@ export function wikiDay(v) { // '3 January 2027', 'January 3, 2027', '{{Start da
 export function wikiHour(v) { // '21:00 [[Central European Time|CET]] ([[UTC+01:00|UTC+1]])', '{{UTZ|16:15|1}}', '--:-- CET' (not fixed yet)
   const s = clean(v).replace(/UTC\s*[+−–-]?\s*\d{1,2}(:\d\d)?/gi, ''), m = s.match(/(?:^|[^\d:.])(\d{1,2})[:.](\d\d)(?!\d)\s*([ap])?\.?m?\b/i); if (!m) return ''; let h = +m[1]; if (/p/i.test(m[3] || '') && h < 12) h += 12; if (/a/i.test(m[3] || '') && h === 12) h = 0; if (h > 23 || +m[2] > 59 || (!h && !+m[2])) return ''; return String(h).padStart(2, '0') + ':' + m[2];
 }
-const NOT_LEAGUE = /\bcups?\b|copa|coupe|pokal|coppa|beker|ta[çc]a|super|champions|europa|conference|friendl|pre-?season|mid-?season|trophy|shield|trof[eé]o|troph[eé]e|play-?offs?|tournament|tour\b|women|under-|reserve|academy|\bu\d\d/i;
+const NOT_LEAGUE = /\bcups?\b|copa|coupe|pokal|coppa|beker|ta[çc]a|super|champions league|europa|conference|friendl|pre-?season|mid-?season|trophy|shield|trof[eé]o|troph[eé]e|play-?offs?|tournament|tour\b|women|under-|reserve|academy|\bu\d\d/i;
 export function clubGames(c) { // [{day, hour, h, a, x, y}]
   const heads = [...c.matchAll(/^(={2,5})\s*(.+?)\s*\1\s*(?:<!--.*)?$/gm)].map(m => [m.index, m[1].length, plain(m[2])]), out = [], re = /\{\{\s*(?:#invoke:\s*)?football\s?box[^|{}]*\|/gi; let m, k = 0; const path = [];
   while (m = re.exec(c)) {
