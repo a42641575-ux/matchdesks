@@ -181,13 +181,13 @@
    "note": ""
   }
  },
- "built": "2026-12-29T15:13:08.525Z",
+ "built": "2026-12-29T17:22:21.630Z",
  "log": [
   "premier-league: 0 newer results from Wikipedia",
   "premier-league: Spanish page: 170 results the same, 30 coming games with the hour",
   "premier-league: 170 games, 210 left, last 2026-12-27",
   "la-liga: 0 newer results from Wikipedia",
-  "la-liga: Spanish page: 171 results the same, not the same: Rayo Vallecano|Levante 2-1, there 2-0, 20 coming games with the hour",
+  "la-liga: Spanish page: 171 results the same, not the same: Rayo Vallecano|Levante 2-1, there 2-0, 30 coming games with the hour",
   "la-liga: 172 games, 208 left, last 2026-12-21",
   "serie-a: 0 newer results from Wikipedia",
   "serie-a: Spanish page: 160 results the same, 30 coming games with the hour",
@@ -230,7 +230,26 @@
   "american: 0 games, 117 left, last 2026-12-28",
   "pac-12: 0 games, 72 left, last 2026-12-28",
   "mountain-west: 0 games, 90 left, last 2026-12-28",
+  "premier-league: squads of 20 clubs, moves summer 1067",
+  "la-liga: squads of 20 clubs, moves summer 392",
+  "serie-a: squads of 20 clubs, moves summer 715",
+  "bundesliga: squads of 18 clubs, moves summer 419",
+  "ligue-1: squads of 18 clubs, moves summer 431",
+  "eredivisie: squads of 18 clubs, moves summer 439",
+  "primeira-liga: squads of 18 clubs, moves summer 212",
+  "premier-league: 19 of 20 season pages and the page of the league, exact hour for 121 of 210 coming games, 74 with one page only",
+  "la-liga: 20 of 20 season pages and the page of the league, exact hour for 30 of 208 coming games, 0 with one page only",
+  "serie-a: 13 of 20 season pages and the page of the league, exact hour for 31 of 220 coming games, 29 with one page only",
+  "bundesliga: 18 of 18 season pages and the page of the league, exact hour for 47 of 180 coming games, 24 with one page only",
+  "ligue-1: 8 of 18 season pages and the page of the league, exact hour for 5 of 180 coming games, 27 with one page only",
+  "eredivisie: 8 of 18 season pages and the page of the league, exact hour for 0 of 155 coming games, 20 with one page only",
+  "primeira-liga: 4 of 18 season pages and the page of the league, exact hour for 4 of 167 coming games, 6 with one page only",
+  "championship: 23 of 24 season pages and the page of the league, exact hour for 120 of 276 coming games, 102 with one page only",
+  "league-one: 24 of 24 season pages, exact hour for 79 of 308 coming games, 122 with one page only",
+  "league-two: 24 of 24 season pages, exact hour for 99 of 302 coming games, 77 with one page only",
+  "segunda: 2 of 22 season pages and the page of the league, exact hour for 11 of 252 coming games, 0 with one page only",
+  "serie-b: 2 of 20 season pages and the page of the league, exact hour for 0 of 190 coming games, 0 with one page only",
   "next days: 49 games in the list, premier-league 10, championship 12, league-one 12, league-two 12, primeira-liga 2. Names we do not know: Sp Lisbon"
  ],
- "full": "2026-12-29T04:10:55.279Z"
+ "full": "2026-12-29T17:22:21.630Z"
 }
