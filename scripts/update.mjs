@@ -33,7 +33,24 @@ async function soccerCsv(def) {
   if (def.table && !process.env.NO_WIKI) try { // points taken away by the league, from the table on Wikipedia
     const p = (await getPages([def.table]))[def.table], t = p && table(p.text); if (t) { const at = matcher([...new Set(games.flatMap(g => [g.h, g.a]))]), T = [...new Set(games.flatMap(g => [g.h, g.a]))]; adj = {}; for (const k in t.team) { const i = at(t.team[k].name || t.team[k].link || ''); if (i >= 0 && t.team[k].adjust_points) adj[T[i]] = t.team[k].adjust_points } }
   } catch (e) { log.push(def.id + ': table not read') }
-  save(shapeSoccer(def, { games, dates, adj }), games.reduce((m, g) => g.t > m ? g.t : m, ''));
+  let last = games.reduce((m, g) => g.t > m ? g.t : m, ''), upto;
+  if (def.table && !process.env.NO_WIKI) try {
+    const art = `${SEASON.wiki} ${def.name}`, P = await getPages([art, def.table]), x = P[art] && newer(games, P[art].text, (P[def.table] || P[art]).text);
+    if (x && x.add.length) { games.push(...x.add); if (x.upd > last) last = x.upd; upto = last } if (x) log.push(`${def.id}: ${x.note}`);
+  } catch (e) { log.push(def.id + ': newer results not read. ' + e.message) }
+  save(shapeSoccer(def, { games, dates, adj, upto }), last);
+}
+/* The file of the five big leagues can be days behind. Wikipedia's grid of results fills the gap: only games the file does not have yet,
+   and only when the grid agrees with the table and with the results we already know. */
+export function newer(games, article, tableText) {
+  const g = [grid(article), inTable(article)].filter(Boolean).sort((a, b) => b.res.length - a.res.length)[0], t = table(tableText); if (!g || !t) return { add: [], note: 'no grid or no table on Wikipedia' };
+  const T = [...new Set(games.flatMap(x => [x.h, x.a]))], at = matcher(T), who = {}; for (const k in g.team) { const a = at(g.team[k].name || ''), i = a >= 0 ? a : at(g.team[k].link || ''); if (i < 0) return { add: [], note: 'Wikipedia has a team we do not know: ' + g.team[k].name }; who[k] = T[i] }
+  if (new Set(Object.values(who)).size !== T.length) return { add: [], note: 'the teams on Wikipedia are not our teams' };
+  const link = {}; for (const k in t.team) { const a = at(t.team[k].name || ''), i = a >= 0 ? a : at(t.team[k].link || ''); if (i >= 0) link[T[i]] = t.team[k] }
+  const res = g.res.map(([h, a, x, y]) => [who[h], who[a], x, y]), ok = gate(res, link); if (!ok.ok) return { add: [], note: `Wikipedia's results and table differ (${ok.bad.slice(0, 3).join(', ')})` };
+  const have = new Map(games.map(x => [x.h + '|' + x.a, x])), add = [], other = []; for (const [h, a, x, y] of res) { const q = have.get(h + '|' + a); if (!q) add.push({ h, a, x, y, t: '' }); else if (q.x !== x || q.y !== y) other.push(`${h} ${q.x}-${q.y} ${a}, there ${x}-${y}`) }
+  if (other.length > 2 || add.length > 45) return { add: [], note: `too different from Wikipedia (${other.length} other results, ${add.length} new)` };
+  return { add, upd: isoDate(t.upd || g.upd), note: `${add.length} newer results from Wikipedia${other.length ? '. Not the same: ' + other.join('; ') : ''}` };
 }
 /* res: [[home, away, x, y]] with codes, team: {code: {name, link}} */
 export function fromWiki(def, { team, res, tab, upd, bare }, dates = []) { // bare: the table has no numbers of its own to compare with
@@ -99,7 +116,7 @@ async function main() {
   const C = LEAGUES.filter(l => l.sport === 'college' && want(l.id));
   if (C.length) await step('college', async () => { const g = mbbGames(await get(SDV + `espn_mens_college_basketball_schedules/mbb_schedule_${SEASON.end}.csv`)); const last = lastOf(g); for (const L of shapeCollege(C, g)) save(L, last) });
   if (!process.env.NO_WIKI) for (const d of LEAGUES.filter(l => l.moves && want(l.id))) await step(d.id + ' squads', () => squads(d));
-  status.built = new Date().toISOString(); fs.writeFileSync('data/status.json', JSON.stringify(status, null, 1)); console.log(log.join('\n'));
+  status.built = new Date().toISOString(); status.log = log; fs.writeFileSync('data/status.json', JSON.stringify(status, null, 1)); console.log(log.join('\n'));
   if (log.filter(l => /FAILED/.test(l)).length > 8) process.exitCode = 1;
 }
 export { status, log };
