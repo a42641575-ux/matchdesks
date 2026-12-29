@@ -6,7 +6,7 @@ import { LEAGUES, NAMES, TODAY, leagueAt } from '../leagues.mjs';
 import { csvRows, nbaGames, nhlGames, nflGames, mbbGames } from './sources.mjs';
 import { shapeSoccer, shapePro, shapeCollege, matcher, slug, POS4, euroStrength } from './shape.mjs';
 import { getPages, grid, inTable, boxes, clubPoints, clubGames, table, gate, frLeague, squad, movesTable, movesClubs, link1, plain } from './wiki.mjs';
-import { closeSeason, moved, strength, over } from './season.mjs'; import { moment, dayIn } from './time.mjs'; import { fitMargin, spread } from './fit.mjs';
+import { checkRounds, mergeRounds } from './rounds.mjs'; import { closeSeason, moved, strength, over } from './season.mjs'; import { moment, dayIn } from './time.mjs'; import { fitMargin, spread } from './fit.mjs';
 
 const RAW = 'https://raw.githubusercontent.com/', SDV = 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/';
 const get = async u => { for (let i = 0; ; i++) { try { const r = await fetch(u, { headers: { 'user-agent': 'matchdesks.com site builder' } }); if (!r.ok) throw new Error(r.status + ' ' + u); return await r.text() } catch (e) { if (i > 2) throw e; await new Promise(f => setTimeout(f, 3000 * (i + 1))) } } };
@@ -35,6 +35,13 @@ function ourName(def, x) {
 }
 export const nameOf = (n, def) => (def && def.names && def.names[n]) || NAMES[n] || n;
 
+/* the league's page on the Spanish Wikipedia, once per run (rounds.mjs) */
+const ROUNDS = {}, NOW = process.env.TODAY ? Date.parse(TODAY + 'T23:00Z') : Date.now(), dayMax = (games, d) => games.reduce((m, g) => (g.t || '') > m ? g.t : m, d || '');
+async function roundsOf(def, games, T) {
+  delete ROUNDS[def.id]; if (!def.rounds || process.env.NO_WIKI) return null; let p; try { p = (await getPages([def.rounds], 'es.wikipedia.org'))[def.rounds] } catch (e) { log.push(def.id + ': the Spanish Wikipedia did not answer'); return null }
+  if (!p) { log.push(`${def.id}: no page "${def.rounds}"`); return null } const x = checkRounds(def, p.text, games, T); log.push(`${def.id}: ${x.note}`); if (!x.at) return null; ROUNDS[def.id] = { y: def.y, at: x.at }; return x.at;
+}
+const both = (def, games, at, sure) => { if (!at) return games; const m = mergeRounds(games, at, { sure, now: NOW }); if (m.more) log.push(`${def.id}: ${m.more} newer results from the Spanish page`); if (m.wait.length) log.push(`${def.id}: waiting for ${m.wait.slice(0, 4).join('; ')}`); return m.games };
 const calendarOf = async def => def.src.cal ? JSON.parse(await get(`${RAW}openfootball/football.json/master/${def.s.dash}/${def.src.cal}.json`)).matches.map(m => ({ h: m.team1, a: m.team2, t: m.date, r: m.round })) : [];
 export async function soccerCsv(def) {
   const start = !!waiting(def) || !read(fileOf(def.id)); let rows = [], page = null, dates = [];
@@ -47,8 +54,9 @@ export async function soccerCsv(def) {
     const at = matcher(names), fix = n => { const i = names.includes(n) ? names.indexOf(n) : at(n); if (i < 0) throw new Error('a team in the results that is not in the table: ' + n); return names[i] }; games = games.map(g => ({ ...g, h: fix(g.h), a: fix(g.a) }));
   }
   if (start) close(def); if (t) { const T = names || [...new Set(games.flatMap(g => [g.h, g.a]))], at = matcher(T); adj = {}; for (const k in t.team) { const i = at(t.team[k].name || t.team[k].link || ''); if (i >= 0 && t.team[k].adjust_points) adj[T[i]] = t.team[k].adjust_points } } // points taken away by the league
-  let last = games.reduce((m, g) => g.t > m ? g.t : m, ''), upto;
-  if (page) { const x = newer(games, page.text, names); if (x.add.length) { games.push(...x.add); if (x.upd > last) last = x.upd; upto = last } log.push(`${def.id}: ${x.note}`) }
+  let last = games.reduce((m, g) => g.t > m ? g.t : m, ''), upto, sure = false;
+  if (page) { const x = newer(games, page.text, names); if (x.add.length) { games.push(...x.add); if (x.upd > last) last = x.upd; upto = last } log.push(`${def.id}: ${x.note}`); sure = x.sure }
+  games = both(def, games, await roundsOf(def, games, names || [...new Set(games.flatMap(g => [g.h, g.a]))]), sure); last = dayMax(games, last); if (upto) upto = last;
   save(shapeSoccer(def, { games, dates, adj, upto, names }), last);
 }
 /* The file of the five big leagues can be days behind. The results on Wikipedia fill the gap: only games the file does not have yet,
@@ -62,23 +70,25 @@ export function newer(games, text, names) {
   if (rows.some(x => x.win + x.draw + x.loss)) { const link = {}; for (const x of rows) { const i = find(x); if (i >= 0) link[T[i]] = x } const ok = gate(res, link); if (!ok.ok) return none(`Wikipedia's results and table differ (${ok.bad.slice(0, 3).join(', ')})`) }
   const have = new Map(games.map(x => [x.h + '|' + x.a, x])), add = [], other = []; let same = 0; for (const [h, a, x, y] of res) { const q = have.get(h + '|' + a); if (!q) add.push({ h, a, x, y, t: '' }); else if (q.x !== x || q.y !== y) other.push(`${h} ${q.x}-${q.y} ${a}, there ${x}-${y}`); else same++ }
   if (other.length > 2 || same < games.length * .9 || add.length > 45) return none(`too different from Wikipedia (${same} of ${games.length} the same, ${other.length} other results, ${add.length} new)`);
-  return { add, upd: isoDate(t.upd || g.upd), note: `${add.length} newer results from Wikipedia${other.length ? '. Not the same: ' + other.join('; ') : ''}` };
+  return { add, sure: rows.some(x => x.win + x.draw + x.loss), upd: isoDate(t.upd || g.upd), note: `${add.length} newer results from Wikipedia${other.length ? '. Not the same: ' + other.join('; ') : ''}` };
 }
 /* res: [[home, away, x, y]] with codes, team: {code: {name, link}} */
-export function fromWiki(def, { team, res, tab, upd, bare }, dates = []) { // bare: the table has no numbers of its own to compare with
+export function fromWiki(def, { team, res, tab, upd, bare }, dates = [], at = null) { // bare: the table has no numbers of its own to compare with
   const g = bare ? { ok: true } : gate(res, tab); if (!g.ok) { log.push(`${def.id}: results and table differ, old file stays (${g.bad.slice(0, 3).join(', ')})`); return false }
   const name = k => nameOf((team[k].name || '').replace(/\s*\(.*\)$/, ''), def), adj = {}; for (const k in tab) if (tab[k].adjust_points && team[k]) adj[name(k)] = tab[k].adjust_points;
-  return save(shapeSoccer(def, { games: res.map(([h, a, x, y]) => ({ h: name(h), a: name(a), x, y })), adj, dates, names: Object.keys(team).map(name), upto: isoDate(upd) }), isoDate(upd));
+  const games = both(def, res.map(([h, a, x, y]) => ({ h: name(h), a: name(a), x, y })), at, !bare), last = dayMax(games, isoDate(upd));
+  return save(shapeSoccer(def, { games, adj, dates, names: Object.keys(team).map(name), upto: last }), last);
 }
 export async function soccerWiki(def) {
   const p = (await getPages([def.src.page], def.src.host))[def.src.page]; if (!p) throw new Error('page missing'); const start = !!waiting(def);
   let dates = []; try { dates = await calendarOf(def) } catch { }
-  const begin = team => { const names = Object.values(team).filter(x => x.name).map(x => nameOf(x.name.replace(/\s*\(.*\)$/, ''), def)); if (names.length < 12) throw new Error('the teams of the season are not known yet'); if (start) close(def); return save(shapeSoccer(def, { games: [], dates, names }), '') }; // the table of a season without a game
+  const clubOf = x => nameOf((x.name || '').replace(/\s*\(.*\)$/, ''), def), begin = async team => { const names = Object.values(team).filter(x => x.name).map(x => nameOf(x.name.replace(/\s*\(.*\)$/, ''), def)); if (names.length < 12) throw new Error('the teams of the season are not known yet'); if (start) close(def); await roundsOf(def, [], names); return save(shapeSoccer(def, { games: [], dates, names }), '') }; // the table of a season without a game
   if (def.src.host) { const f = frLeague(p.text); if (!f.res.length && Object.values(f.team).every(x => !(x.win + x.draw + x.loss))) return begin(f.team); if (start) close(def); return fromWiki(def, { team: f.team, res: f.res, tab: f.team, upd: f.upd }, dates) }
   const t = table(p.text), g = [grid(p.text), inTable(p.text)].filter(Boolean).sort((a, b) => b.res.length - a.res.length)[0]; if ((!g || !g.res.length) && t && Object.values(t.team).every(x => !(x.win + x.draw + x.loss))) return begin(t.team); if (!g || !t) throw new Error('no grid on the page');
   const byLink = {}; for (const k in t.team) byLink[t.team[k].link || t.team[k].name] = k; // grid and table may use other codes
   const team = {}, tab = {}; for (const k in g.team) { const j = byLink[g.team[k].link || g.team[k].name] || k; if (!t.team[j]) throw new Error('team without a row: ' + k); team[k] = { ...g.team[k], name: t.team[j].name || g.team[k].name }; tab[k] = t.team[j] }
-  if (start) close(def); return fromWiki(def, { team, res: g.res, tab, upd: g.upd || t.upd, bare: Object.values(t.team).every(x => !(x.win + x.draw + x.loss)) }, dates);
+  if (start) close(def); const at = await roundsOf(def, g.res.map(([h, a, x, y]) => ({ h: clubOf(team[h]), a: clubOf(team[a]), x, y })), Object.keys(team).map(k => clubOf(team[k])));
+  return fromWiki(def, { team, res: g.res, tab, upd: g.upd || t.upd, bare: Object.values(t.team).every(x => !(x.win + x.draw + x.loss)) }, dates, at);
 }
 export function fromBoxes(def, games, points) {
   const land = {}; for (const g of games) { land[nameOf(g.h)] = g.hc; land[nameOf(g.a)] = g.ac } const pts = Object.fromEntries(Object.entries(points).map(([k, v]) => [nameOf(k), v])), lost = Object.keys(land).filter(t => !pts[t]); if (Object.keys(land).length !== 36 || games.length !== 144 || lost.length) throw new Error(`league phase not complete on the page: ${Object.keys(land).length} clubs, ${games.length} games, no points for ${lost.join(', ')}`);
@@ -121,19 +131,32 @@ export async function squads(def) {
 
 /* ---------- the exact days and hours of the coming games ---------- */
 const DAYS = 'data/days.json';
-export async function days(def) { // every game stands on the season pages of both clubs. A page that knows the hour counts. When the two pages have different days, the game was moved and only one page knows: the one that left the old calendar
-  const L = read(fileOf(def.id)); if (!L || !L.rem.length) return; const tp = def.table || def.src.page, page = (await getPages([tp]))[tp], t = page && table(page.text); if (!t) return; const at = matcher(L.teams.map(x => x.n)), who = x => { const i = at(x.name || ''); return i >= 0 ? i : x.link ? at(x.link) : -1 };
-  const clubs = Object.values(t.team).filter(x => x.link).map(x => `${def.s.wiki} ${x.link} season`), P = await getPages(clubs), found = {}; let read_ = 0;
-  for (const c of clubs) { const p = P[c]; if (!p) continue; const G = clubGames(p.text); if (G.length) read_++; for (const g of G) { const h = who(g.h), a = who(g.a); if (h < 0 || a < 0 || h === a) continue; (found[`${L.teams[h].u}|${L.teams[a].u}`] = found[`${L.teams[h].u}|${L.teams[a].u}`] || []).push({ ...g, time: p.time }) } }
-  const D = read(DAYS) || {}, now = {}, was = D[def.id] && D[def.id].y === L.y ? D[def.id].d : {}; let exact = 0, differ = [];
-  for (const r of L.rem) { const k = `${L.teams[r[0]].u}|${L.teams[r[1]].u}`, F = (found[k] || []).filter(x => x.day >= dayIn(Date.parse(TODAY + 'T12:00Z') - 3 * 864e5, 'UTC')).sort((a, b) => a.time < b.time ? 1 : -1), H = F.filter(x => x.hour), plan = r[2] >= 0 ? new Date(Date.UTC(L.y, 7, 1 + r[2])).toISOString().slice(0, 10) : ''; if (H.length > 1 && H.some(x => x.day !== H[0].day)) { const m = H.findIndex(x => x.day !== plan); if (m > 0) H.unshift(...H.splice(m, 1)); differ.push(`${k} ${H.map(x => x.day.slice(5)).join(' or ')}`) } if (H.length) { exact++; now[k] = [H[0].day, new Date(moment(H[0].day, H[0].hour, def.tz)).toISOString().slice(0, 16) + 'Z'] } else if (F.length > 1 && F.every(x => x.day === F[0].day)) now[k] = [F[0].day, '']; else if (was[k] && !F.length) now[k] = was[k] }
-  D[def.id] = { y: L.y, d: now }; fs.writeFileSync(DAYS, JSON.stringify(D)); log.push(`${def.id}: ${read_} of ${clubs.length} season pages, exact hour for ${exact} of ${L.rem.length} coming games${differ.length ? `, two days for ${differ.slice(0, 3).join(', ')}` : ''}`);
+/* A kick-off is exact when the league's page has it (rounds.mjs) or when the pages of both clubs say the same. One page alone is often a day behind: then the day is shown as "around". */
+export async function days(def, clubsToo = true) {
+  const L = read(fileOf(def.id)); if (!L || !L.rem.length) return; const at = ROUNDS[def.id] && ROUNDS[def.id].y === L.y ? ROUNDS[def.id].at : null, D = read(DAYS) || {}, was = D[def.id] && D[def.id].y === L.y ? D[def.id].d : {}, now = {}, found = {}, notes = []; if (!at && !clubsToo) return;
+  if (clubsToo) {
+    const tp = def.table || def.src.page, page = (await getPages([tp]))[tp], t = page && table(page.text), who = matcher(L.teams.map(x => x.n)), of = x => { const i = who(x.name || ''); return i >= 0 ? i : x.link ? who(x.link) : -1 }; if (!t && !at) return;
+    const clubs = t ? Object.values(t.team).filter(x => x.link).map(x => `${def.s.wiki} ${x.link} season`) : [], P = clubs.length ? await getPages(clubs) : {}; let n = 0;
+    for (const c of clubs) { const p = P[c], G = p ? clubGames(p.text) : []; if (G.length) n++; for (const g of G) { const h = of(g.h), a = of(g.a); if (h < 0 || a < 0 || h === a) continue; const k = `${L.teams[h].u}|${L.teams[a].u}`; (found[k] = found[k] || []).push({ ...g, c }) } } notes.push(`${n} of ${clubs.length} season pages`);
+  }
+  const from = dayIn(Date.parse(TODAY + 'T12:00Z') - 3 * 864e5, 'UTC'), iso = ms => new Date(ms).toISOString().slice(0, 16) + 'Z', other = []; let exact = 0, one = 0;
+  for (const r of L.rem) {
+    const h = L.teams[r[0]], a = L.teams[r[1]], k = `${h.u}|${a.u}`, e = at && at.get(`${h.n}|${a.n}`), plan = r[2] >= 0 ? new Date(Date.UTC(L.y, 7, 1 + r[2])).toISOString().slice(0, 10) : '', F = (found[k] || []).filter(x => x.day >= from), H = F.filter(x => x.hour), two = H.find(x => H.some(y => y.c !== x.c && y.day === x.day && y.hour === x.hour)), v = two && [two.day, iso(moment(two.day, two.hour, def.tz))];
+    if (e && e.ms && e.day >= from) { now[k] = [e.day, iso(e.ms)]; exact++; if (v && v[1] !== now[k][1]) other.push(`${k} ${now[k][1].slice(5, 16)}, both clubs ${v[1].slice(5, 16)}`) } else if (e && e.off) now[k] = ['', '']; // put off, no new day yet
+    else if (v) { now[k] = v; exact++ } else if (F.length || (e && e.day >= from)) { const d = e && e.day >= from ? e.day : (F.find(x => x.day !== plan) || F[0]).day; now[k] = !clubsToo && was[k] && was[k][0] === d ? was[k] : [d, '']; if (H.length) one++ } else if (was[k]) now[k] = was[k];
+  }
+  D[def.id] = { y: L.y, d: now }; fs.writeFileSync(DAYS, JSON.stringify(D)); if (clubsToo) log.push(`${def.id}: ${notes.join('')}${at ? ' and the page of the league' : ''}, exact hour for ${exact} of ${L.rem.length} coming games, ${one} with one page only${other.length ? `, ${other.length} not the same: ${other.slice(0, 4).join('; ')}` : ''}`);
+}
+/* the last look: nobody plays two league games within 40 hours. Then one of the two days is old, and we do not know which */
+export function tooClose() {
+  const D = read(DAYS) || {}; let n = 0; for (const id in D) { const by = {}; for (const [k, v] of Object.entries(D[id].d)) if (v[1]) for (const t of k.split('|')) (by[t] = by[t] || []).push([Date.parse(v[1]), k]); for (const t in by) { const S = by[t].sort((p, q) => p[0] - q[0]); for (let i = 1; i < S.length; i++) if (S[i][0] - S[i - 1][0] < 40 * 36e5) for (const k of [S[i][1], S[i - 1][1]]) if (D[id].d[k][1]) { log.push(`${id}: ${k} ${D[id].d[k][1].slice(5)} is too close to another game of ${t}`); D[id].d[k] = [D[id].d[k][0], '']; n++ } } }
+  if (n) fs.writeFileSync(DAYS, JSON.stringify(D)); return n;
 }
 const DIV = { E0: 'premier-league', E1: 'championship', E2: 'league-one', E3: 'league-two', SP1: 'la-liga', SP2: 'segunda', I1: 'serie-a', I2: 'serie-b', D1: 'bundesliga', F1: 'ligue-1', N1: 'eredivisie', P1: 'primeira-liga' };
 export function nextDays(text) { // the list of the next few days (football-data.co.uk), hours in British time
   const D = read(DAYS) || {}, at = {}, n = {}, other = [], lost = new Set(); let rows = 0; for (const r of csvRows(text)) {
     const id = DIV[(r.Div || '').trim()], L = id && (at[id] ? at[id].L : read(fileOf(id))), d = (r.Date || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/); if (!L || !d || !/^\d{1,2}:\d\d$/.test(r.Time || '')) continue; if (!at[id]) at[id] = { L, f: matcher(L.teams.map(x => x.n)) };
-    const h = at[id].f(nameOf(r.HomeTeam)), a = at[id].f(nameOf(r.AwayTeam)), def = leagueAt(id, L.y); rows++; if (h < 0) lost.add(r.HomeTeam); if (a < 0) lost.add(r.AwayTeam); if (h < 0 || a < 0 || !L.rem.some(q => q[0] === h && q[1] === a)) continue; const ms = moment(`${d[3].length === 2 ? '20' + d[3] : d[3]}-${d[2].padStart(2, '0')}-${d[1].padStart(2, '0')}`, r.Time.padStart(5, '0'), 'Europe/London'), k = `${L.teams[h].u}|${L.teams[a].u}`;
+    const h = at[id].f(nameOf(r.HomeTeam)), a = at[id].f(nameOf(r.AwayTeam)), def = leagueAt(id, L.y); rows++; if (h < 0) lost.add(r.HomeTeam); if (a < 0) lost.add(r.AwayTeam); if (h < 0 || a < 0 || !L.rem.some(q => q[0] === h && q[1] === a)) continue; const e = ROUNDS[id] && ROUNDS[id].at.get(`${L.teams[h].n}|${L.teams[a].n}`); if (e && e.off) continue; const ms = moment(`${d[3].length === 2 ? '20' + d[3] : d[3]}-${d[2].padStart(2, '0')}-${d[1].padStart(2, '0')}`, r.Time.padStart(5, '0'), 'Europe/London'), k = `${L.teams[h].u}|${L.teams[a].u}`;
     if (!D[id] || D[id].y !== L.y) D[id] = { y: L.y, d: {} }; const v = [dayIn(ms, def.tz), new Date(ms).toISOString().slice(0, 16) + 'Z'], w = D[id].d[k]; if (w && w[1] && w[1] !== v[1]) other.push(`${k} ${w[1]} / ${v[1]}`); D[id].d[k] = v; n[id] = (n[id] || 0) + 1;
   }
   fs.writeFileSync(DAYS, JSON.stringify(D)); log.push(`next days: ${rows} games in the list, ${Object.entries(n).map(([k, v]) => k + ' ' + v).join(', ') || 'none of them still to come'}${lost.size ? '. Names we do not know: ' + [...lost].slice(0, 12).join(', ') : ''}${other.length ? '. Not the same as Wikipedia: ' + other.slice(0, 4).join('; ') : ''}`);
@@ -155,8 +178,9 @@ async function main() {
   };
   if (C.length) { const c = waiting(C[0]); if (!c) await step('college', () => college(C)); else { try { await college(C) } catch (e) { log.push(`college: the season ${C[0].season} is not there yet (${e.message})`) } if (waiting(C[0]) && c.rem.length) await step('college', () => college(C.map(d => leagueAt(d.id, c.y)))) } }
   const now = d => { const c = read(fileOf(d.id)); return c && c.y !== d.y ? leagueAt(d.id, c.y) : d }; // squads and days belong to the season that is on the site
-  if (full && wiki) { for (const d of LEAGUES.filter(l => l.moves && want(l.id))) await step(d.id + ' squads', () => squads(now(d))); for (const d of LEAGUES.filter(l => l.sport === 'soccer' && !l.phase && !l.src.host && l.country !== 'Tunisia' && l.country !== 'Brazil' && want(l.id))) await step(d.id + ' days', () => days(now(d))) }
-  if (wiki && !only.length) await step('next days', async () => nextDays(await get('https://www.football-data.co.uk/fixtures.csv')));
+  if (full && wiki) for (const d of LEAGUES.filter(l => l.moves && want(l.id))) await step(d.id + ' squads', () => squads(now(d)));
+  if (wiki) for (const d of LEAGUES.filter(l => l.sport === 'soccer' && !l.phase && want(l.id))) { const clubs = full && !d.src.host && d.country !== 'Tunisia' && d.country !== 'Brazil'; if (clubs || ROUNDS[d.id]) await step(d.id + ' days', () => days(now(d), clubs)) }
+  if (wiki && !only.length) await step('next days', async () => nextDays(await get('https://www.football-data.co.uk/fixtures.csv'))); tooClose();
   status.built = new Date().toISOString(); status.full = full ? status.built : status.full; status.log = log; fs.writeFileSync('data/status.json', JSON.stringify(status, null, 1)); console.log(log.join('\n'));
   if (log.filter(l => /FAILED/.test(l)).length > 8) process.exitCode = 1;
 }

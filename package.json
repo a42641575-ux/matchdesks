@@ -7,5 +7,5 @@
     "all": "node scripts/update.mjs && node scripts/history.mjs && node scripts/make.mjs && node scripts/check.mjs",
     "see": "npx --yes serve dist",
     
-    "test": "node tests/wiki.test.mjs && node tests/rules.test.mjs && node tests/season.test.mjs && node scripts/check.mjs"
+    "test": "node tests/wiki.test.mjs && node tests/rounds.test.mjs && node tests/rules.test.mjs && node tests/season.test.mjs && node scripts/check.mjs"
   } }

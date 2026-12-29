@@ -39,7 +39,7 @@ export function shapeSoccer(def, { games, adj = {}, dates = [], names, fixtures,
 export const byDay = (p, q) => (p[2] < 0 ? 999 : p[2]) - (q[2] < 0 ? 999 : q[2]) || (p[4] > 0 && q[4] > 0 ? p[4] - q[4] : 0) || p[0] - q[0];
 export function withDays(L, def, K = {}, now = 0) {
   if (L.sport !== 'soccer') return 0; let hit = 0; for (const r of L.rem) {
-    if (r[4] === undefined) r[4] = def.phase ? 0 : -1; const q = K[`${L.teams[r[0]].u}|${L.teams[r[1]].u}`]; if (!q) continue;
+    if (r[4] === undefined) r[4] = def.phase ? 0 : -1; const q = K[`${L.teams[r[0]].u}|${L.teams[r[1]].u}`]; if (!q) continue; if (!q[0]) { r[2] = r[4] = -1; hit++; continue } // put off
     const d = dayOf(q[0] + 'T12:00Z', L.y); if (d < now - 3) continue; r[2] = d; r[4] = q[1] ? minute(Date.parse(q[1]), L.y) : -1; hit++; // an old day: the game was put off and the new day is not out
   }
   L.rem.sort(byDay); if (!L.dated && L.rem.length && L.rem.filter(r => r[2] >= 0).length >= L.rem.length * .9) L.dated = true; return hit;

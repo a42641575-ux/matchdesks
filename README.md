@@ -42,9 +42,10 @@ To open a wave earlier, make its `day` smaller in `plan.mjs`. After every update
 Everything that a season needs. Nobody has to write code or rent a server: GitHub runs the job, Cloudflare shows the pages, both for free.
 
 - Every three hours the results. When there is nothing new, nothing is built.
-- Once a day also the squads, the moves and the exact days of the coming games.
+- Every three hours also the exact days and hours of the coming games, once a day the squads and the moves.
 - A game that is played goes from "The next games" into the table and the season line. The next one moves up.
-- The day and the hour of a game come from the season pages of both clubs and from the list of the next days. The page shows the hour in the visitor's own time. While the day is not fixed it says "around".
+- The day and the hour of a game come from the league's page on the Spanish Wikipedia (`scripts/rounds.mjs`), from the season pages of both clubs and from the list of the next days (football-data.co.uk), which has the last word. One club's page alone is not enough, and two games of one club within 40 hours cancel each other. The page shows the hour in the visitor's own time. While the day is not sure it says "around".
+- A result counts 110 minutes after the kick-off, not earlier. When two sources have two results for one game, the game waits until they agree or the results file has it.
 - When a game is over and the result is not in the source yet, the page says so. It never shows an old game as a coming one.
 - When a league has 16 games or fewer left (NFL: last weekend, college: last week), its pages switch from "many tries" to "every possible ending". On the last matchday in soccer the team pages say what a win, a draw and a defeat make sure of.
 - When a season is over, the pages show the final table. The new season starts by itself as soon as its teams and games are in the source (from July for soccer, May for the NFL, July and August for the NHL and the NBA, October for college). The last season's strengths, the line "how many points were enough" and the new addresses of clubs that went up or down come with it (`scripts/season.mjs`).
@@ -63,7 +64,7 @@ Not built yet: rugby (Six Nations, February), national teams (Euro 2028 qualifyi
 
     npm test
 
-Reads made-up Wikipedia pages in the real formats, compares the tie rules with real final tables (Spain, Italy, Champions League), checks the last-matchday rule and "Show me how", plays all leagues to the end and starts a new season in August (made-up sources), then looks at every page.
+Reads made-up Wikipedia pages in the real formats, compares the tie rules with real final tables (Spain, Italy, Champions League), checks the last-matchday rule and "Show me how", plays all leagues to the end and checks that a second source has to prove itself, starts a new season in August (made-up sources), then looks at every page.
 
 ## Where things are
 

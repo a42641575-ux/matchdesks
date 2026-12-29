@@ -77,9 +77,11 @@ function season(YEAR) {
   ].map(([id, name, conf, long, ...g]) => ({ id, name, long, sport: 'college', season: SEASON.dash, unit: 'win', src: { kind: 'mbb', conf },
     goals: [top(1, 'first', 'finish first', 'First', ''), ...g.map(([k, short, verb, why]) => top(k, 'top' + k, verb, short, why))] })),
   ];
-  for (const l of list) { l.pop = POP[l.id] || .35; l.langs = l.langs || ['en']; l.y = YEAR; l.s = SEASON; l.tz = ZONE[l.id] || (l.sport === 'soccer' ? 'Europe/Paris' : 'America/New_York') } return list;
+  for (const l of list) { l.rounds = (ROUNDS[l.id] || '').replace('*', SEASON.dash).replace('#', BRAZIL); l.pop = POP[l.id] || .35; l.langs = l.langs || ['en']; l.y = YEAR; l.s = SEASON; l.tz = ZONE[l.id] || (l.sport === 'soccer' ? 'Europe/Paris' : 'America/New_York') } return list;
 }
 
+/* the page of the season on the Spanish Wikipedia: every round with the day, the hour and the result. *: 2026-27, #: 2027 */
+const ROUNDS = { 'premier-league': 'Premier League *', 'la-liga': 'Primera División de España *', 'serie-a': 'Serie A (Italia) *', bundesliga: '1. Bundesliga *', 'ligue-1': 'Ligue 1 *', eredivisie: 'Eredivisie *', 'primeira-liga': 'Primeira Liga *', championship: 'English Football League Championship *', segunda: 'Segunda División de España *', 'serie-b': 'Serie B (Italia) *', brasileirao: 'Campeonato Brasileño de Fútbol Serie A #' };
 /* how much a league counts when the front page picks its games */
 const POP = { 'champions-league': 1.1, 'europa-league': .7, championship: .75, 'league-one': .45, 'league-two': .4, segunda: .5, 'serie-b': .5, brasileirao: .8, nfl: 1, nba: 1.3, nhl: 1.2, 'premier-league': 1, 'la-liga': 1, 'serie-a': .9, bundesliga: .9, 'ligue-1': .8, eredivisie: .6, 'primeira-liga': .6, botola: .6, tunisia: .4, 'big-ten': .7, sec: .7, acc: .7, 'big-12': .7, 'big-east': .65 };
 /* the clocks of a league: kick-off times are written in this time and shown in the time of the visitor */
@@ -111,7 +113,7 @@ export const NFL_NAMES = { ARI: 'Arizona Cardinals', ATL: 'Atlanta Falcons', BAL
 
 /* names in the English results file -> names people use */
 export const NAMES = {
-  Coventry: 'Coventry City', Hull: 'Hull City', Ipswich: 'Ipswich Town', Leeds: 'Leeds United', 'Man City': 'Manchester City', 'Man United': 'Manchester United', Newcastle: 'Newcastle United', "Nott'm Forest": 'Nottingham Forest', 'West Ham United': 'West Ham', 'Wolverhampton Wanderers': 'Wolves', 'West Bromwich Albion': 'West Brom', 'Queens Park Rangers': 'QPR', 'Milton Keynes Dons': 'MK Dons', Leicester: 'Leicester City', Norwich: 'Norwich City', Luton: 'Luton Town', 'Sheffield United': 'Sheffield United',
+  Coventry: 'Coventry City', Hull: 'Hull City', Ipswich: 'Ipswich Town', Leeds: 'Leeds United', 'Man City': 'Manchester City', 'Man United': 'Manchester United', Newcastle: 'Newcastle United', "Nott'm Forest": 'Nottingham Forest', 'West Ham United': 'West Ham', 'Wolverhampton Wanderers': 'Wolves', 'West Bromwich Albion': 'West Brom', 'Queens Park Rangers': 'QPR', 'Milton Keynes Dons': 'MK Dons', Leicester: 'Leicester City', Norwich: 'Norwich City', Luton: 'Luton Town', 'Sheffield Weds': 'Sheffield Wednesday', Peterboro: 'Peterborough United', 'Bristol Rvs': 'Bristol Rovers',
   Alaves: 'Alavés', 'Ath Bilbao': 'Athletic Bilbao', 'Ath Madrid': 'Atlético Madrid', Betis: 'Real Betis', Celta: 'Celta Vigo', Espanol: 'Espanyol', 'La Coruna': 'Deportivo La Coruña', Malaga: 'Málaga', Santander: 'Racing Santander', Sociedad: 'Real Sociedad', Vallecano: 'Rayo Vallecano', Almeria: 'Almería', Cadiz: 'Cádiz', Leganes: 'Leganés', 'Las Palmas': 'Las Palmas', Oviedo: 'Real Oviedo', 'Sp Gijon': 'Sporting Gijón',
   Inter: 'Inter Milan', Milan: 'AC Milan', Verona: 'Hellas Verona', Spal: 'SPAL',
   Dortmund: 'Borussia Dortmund', 'Ein Frankfurt': 'Eintracht Frankfurt', 'FC Koln': 'Köln', Leverkusen: 'Bayer Leverkusen', "M'gladbach": 'Mönchengladbach', 'Schalke 04': 'Schalke', 'St Pauli': 'St. Pauli', 'Fortuna Dusseldorf': 'Fortuna Düsseldorf', Nurnberg: 'Nürnberg', Hertha: 'Hertha Berlin', 'Greuther Furth': 'Greuther Fürth',

@@ -98,6 +98,28 @@ export function clubGames(c) { // [{day, hour, h, a, x, y}]
   }
   return out;
 }
+/* The Spanish Wikipedia has one page for every big league with a table for every round: Local, Resultado, Visitante, Estadio, Fecha, Hora.
+   The hour is the time in the country of the league. One cell can stand for several rows (rowspan), and a round that is not planned yet says T.B.D. */
+const MES = 'ene feb mar abr may jun jul ago sep oct nov dic'.split(' ');
+const cellsOf = seg => { // the cells of one row of a wikitable: [{head, text, rows, cols}]
+  const out = []; for (const line of seg.split('\n')) { const m = line.match(/^\s*([|!])(?![-}+])(.*)$/s); if (!m) { if (out.length) out[out.length - 1].raw += '\n' + line; continue }
+    let s = m[2], a = 0, b = 0, st = 0; const parts = []; for (let i = 0; i < s.length; i++) { const t = s.substr(i, 2); if (t === '[[') { a++; i++ } else if (t === ']]') { a--; i++ } else if (t === '{{') { b++; i++ } else if (t === '}}') { b--; i++ } else if (a < 1 && b < 1 && (t === '||' || (m[1] === '!' && t === '!!'))) { parts.push(s.slice(st, i)); st = i + 2; i++ } } parts.push(s.slice(st));
+    for (const raw of parts) out.push({ head: m[1] === '!', raw }) }
+  return out.map(({ head, raw }) => { const p = split(raw), at = p.length > 1 && /^[^[\]{}]*$/.test(p[0]) && (/=/.test(p[0]) || !p[0].trim()) ? p[0] : null, n = k => +((at || '').match(new RegExp(k + '\\s*=\\s*["\']?\\s*(\\d+)', 'i')) || [0, 1])[1]; return { head, text: at === null ? raw : raw.slice(p[0].length + 1), rows: n('rowspan'), cols: n('colspan') } });
+};
+export function rounds(c) { // [{r, h, a, mon, day, year, hour, x, y, off}]
+  const out = [], text = clean(c), re = /\{\|[\s\S]*?\n\s*\|\}/g; let m; while (m = re.exec(text)) {
+    const t = m[0].replace(/\n\s*\|\}$/, ''), r = +(plain((t.match(/(?:Jornada|Fecha)\s+\d{1,2}\b/) || [''])[0]).match(/\d+/) || [0])[0]; if (!r) continue; let cols = null; const carry = [];
+    for (const seg of t.split(/\n\s*\|-[^\n]*/)) {
+      const cells = cellsOf(seg), heads = cells.filter(x => x.head && x.cols < 4).map(x => plain(x.text).toLowerCase()); if (heads.includes('local') && heads.includes('visitante')) { cols = heads.includes('fecha') && heads.includes('hora') ? heads : null; carry.length = 0; continue } const own = cells.filter(x => !x.head); if (!cols || !own.length) continue;
+      const row = []; let i = 0; for (let k = 0; k < cols.length; k++) { if (carry[k] && carry[k].n > 0) { carry[k].n--; row[k] = carry[k].v; continue } const x = own[i++]; if (!x) { row[k] = ''; continue } for (let j = 0; j < x.cols && k + j < cols.length; j++) { row[k + j] = x.text; if (x.rows > 1) carry[k + j] = { n: x.rows - 1, v: x.text } } k += x.cols - 1 }
+      const f = n => row[cols.indexOf(n)] || '', club = v => ({ name: plain(v), link: link1(v) }), h = club(f('local')), a = club(f('visitante')); if (!h.name || !a.name) continue;
+      const res = plain(f('resultado')), s = res.match(/^(\d{1,2})\s*[–\-−‒—:]\s*(\d{1,2})(?!\d)/), D = f('fecha').match(/\{\{\s*fecha\s*\|\s*(\d{1,2})\s*\|\s*(\d{1,2})\s*\|\s*(20\d\d)/i), d = plain(f('fecha')).toLowerCase().match(/^(?:[a-záé]+,?\s+)?(\d{1,2})\.?º?\s+(?:de\s+)?([a-z]{3,10})\.?(?:\s+(?:de\s+|del\s+)?(20\d\d))?$/), mon = D ? +D[2] : d ? MES.indexOf(d[2].slice(0, 3)) + 1 : 0;
+      out.push({ r, h, a, mon, day: mon ? +(D ? D[1] : d[1]) : 0, year: D ? +D[3] : d && d[3] ? +d[3] : 0, hour: wikiHour(f('hora')), x: s ? +s[1] : null, y: s ? +s[2] : null, off: /apla|posp|suspend/i.test(res + ' ' + plain(f('fecha')) + ' ' + plain(f('hora'))) });
+    }
+  }
+  return out;
+}
 export function clubPoints(c) { // {club: UEFA points}
   const i = c.search(/^==[ \t]*Teams[^\n=]*==/m), out = {}; if (i < 0) return out; const e = c.slice(i + 10).search(/^==[^=]/m); // the heading, not a sentence that begins with "Teams"
   for (const r of clean(c.slice(i, e < 0 ? c.length : i + 10 + e)).split(/\n\|-/)) { const n = r.match(/\[\[([^\]|]*)(?:\|([^\]]*))?\]\]/), v = r.match(/(?:^|\|)\s*(\d{1,3}\.\d{3})/m); if (n && v) out[(n[2] || n[1]).trim()] = +v[1] }
