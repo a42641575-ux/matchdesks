@@ -37,6 +37,8 @@ function read(L, R, watch, focus = -1) {
   G.forEach((g, gi) => { const A = R.line[gi].map(q => { let a = 0, b = R.maxV - 1; while (a < b && q[a] < runs / 2000) a++; while (b > a && q[b] < runs / 2000) b--; return { from: a, v: Array.from(q.subarray(a, b + 1), k3b) } }); out.line.push(R.line[gi][0].some(x => x) ? A : null) }); function k3b(x) { return k3(x / runs) }
   // what every coming game does to every team
   const draw = L.sport === 'soccer', val = (gi, g, o, t) => { const s = R.seen[g * 3 + o]; return s > runs / 270 ? R.hit[gi][(g * 3 + o) * n + t] / s : -1 };
+  // a difference between two or three groups of tries that is larger than luck (chi-square; luck passes about once in 50,000 looks)
+  const real = (g, ...v) => { const o = [v[0], v[1], v[2]].map((p, i) => [p, R.seen[g * 3 + i]]).filter(x => x[0] >= 0), m = o.reduce((s, x) => s + x[1], 0), p = o.reduce((s, x) => s + x[0] * x[1], 0) / m; return p > 0 && p < 1 && o.reduce((s, x) => s + x[1] * (x[0] - p) ** 2, 0) / (p * (1 - p)) > 21.6 };
   for (let t = 0; t < n; t++) { out.cheer.push([]); out.own.push([]) }
   for (let g = 0; g < watch; g++) {
     const [h, a] = L.rem[g]; let weight = 0; const who = [];
@@ -44,7 +46,7 @@ function read(L, R, watch, focus = -1) {
       let best = 0, bi = 0;
       G.forEach((x, gi) => {
         const H = val(gi, g, 0, t), D = draw ? val(gi, g, 1, t) : -1, A = val(gi, g, 2, t); if (H < 0 || A < 0) return; const hi = Math.max(H, A, D), lo = Math.min(H, A, D < 0 ? 1 : D), sw = hi - lo;
-        if (t === h || t === a) out.own[t].push([g, gi, k3(H), D < 0 ? -1 : k3(D), k3(A)]); else if (sw > .012) out.cheer[t].push([g, gi, k3(H), D < 0 ? -1 : k3(D), k3(A)]);
+        if (t === h || t === a) out.own[t].push([g, gi, k3(H), D < 0 ? -1 : k3(D), k3(A)]); else if (sw > .012 && real(g, H, D, A)) out.cheer[t].push([g, gi, k3(H), D < 0 ? -1 : k3(D), k3(A)]);
         if (sw > best) { best = sw; bi = gi }
       });
       if (best > .02) { weight += best; who.push([t, bi, Math.round(best * 1000)]) }
