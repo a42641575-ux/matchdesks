@@ -2,8 +2,8 @@
  "leagues": {
   "premier-league": {
    "last": "2026-12-29",
-   "played": 172,
-   "left": 208,
+   "played": 173,
+   "left": 207,
    "note": ""
   },
   "la-liga": {
@@ -116,8 +116,8 @@
   },
   "primeira-liga": {
    "last": "2026-12-29",
-   "played": 140,
-   "left": 166,
+   "played": 141,
+   "left": 165,
    "note": ""
   },
   "tunisia": {
@@ -134,20 +134,20 @@
   },
   "championship": {
    "last": "2026-12-29",
-   "played": 277,
-   "left": 275,
+   "played": 288,
+   "left": 264,
    "note": ""
   },
   "league-one": {
-   "last": "2026-12-26",
-   "played": 244,
-   "left": 308,
+   "last": "2026-12-29",
+   "played": 256,
+   "left": 296,
    "note": ""
   },
   "league-two": {
-   "last": "2026-12-26",
-   "played": 250,
-   "left": 302,
+   "last": "2026-12-29",
+   "played": 262,
+   "left": 290,
    "note": ""
   },
   "segunda": {
@@ -181,11 +181,11 @@
    "note": ""
   }
  },
- "built": "2026-12-29T21:51:54.993Z",
+ "built": "2026-12-30T06:47:58.438Z",
  "log": [
-  "premier-league: 2 newer results from Wikipedia",
-  "premier-league: Spanish page: 172 results the same, 28 coming games with the hour",
-  "premier-league: 172 games, 208 left, last 2026-12-29",
+  "premier-league: 3 newer results from Wikipedia",
+  "premier-league: Spanish page: 173 results the same, 27 coming games with the hour",
+  "premier-league: 173 games, 207 left, last 2026-12-29",
   "la-liga: 0 newer results from Wikipedia",
   "la-liga: Spanish page: 171 results the same, not the same: Rayo Vallecano|Levante 2-1, there 2-0, 30 coming games with the hour",
   "la-liga: 172 games, 208 left, last 2026-12-21",
@@ -200,20 +200,20 @@
   "ligue-1: 126 games, 180 left, last 2026-12-13",
   "eredivisie: Spanish page: 151 results the same, 0 coming games with the hour",
   "eredivisie: 151 games, 155 left, last 2026-12-20",
-  "primeira-liga: Spanish page: 138 results the same, 4 coming games with the hour",
-  "primeira-liga: 140 games, 166 left, last 2026-12-29",
+  "primeira-liga: Spanish page: 140 results the same, 5 coming games with the hour",
+  "primeira-liga: 141 games, 165 left, last 2026-12-29",
   "botola: 76 games, 164 left, last 2026-12-21",
   "tunisia: 95 games, 145 left, last 2026-12-27",
-  "championship: Spanish page: 264 results the same, 24 coming games with the hour",
-  "championship: 277 games, 275 left, last 2026-12-29",
-  "league-one: 244 games, 308 left, last 2026-12-26",
-  "league-two: 250 games, 302 left, last 2026-12-26",
+  "championship: Spanish page: 288 results the same, 0 coming games with the hour",
+  "championship: 288 games, 264 left, last 2026-12-29",
+  "league-one: 256 games, 296 left, last 2026-12-29",
+  "league-two: 262 games, 290 left, last 2026-12-29",
   "champions-league: 108 games, 36 left, last 2026-12-09",
   "europa-league: 108 games, 36 left, last 2026-12-10",
   "segunda: Spanish page: 207 results the same, 11 coming games with the hour",
   "segunda: 2 newer results from the Spanish page",
   "segunda: 210 games, 252 left, last 2026-12-21",
-  "serie-b: Spanish page: 180 results the same, 10 coming games with the hour",
+  "serie-b: Spanish page: 190 results the same, 0 coming games with the hour",
   "serie-b: 190 games, 190 left, last 2026-12-27",
   "brasileirao: Spanish page: 0 results the same, 0 coming games with the hour",
   "brasileirao: 0 games, 380 left, last ",
@@ -230,7 +230,7 @@
   "american: 0 games, 117 left, last 2026-12-28",
   "pac-12: 0 games, 72 left, last 2026-12-28",
   "mountain-west: 0 games, 90 left, last 2026-12-28",
-  "next days: 49 games in the list, premier-league 8, championship 11, league-one 12, league-two 12, primeira-liga 1. Names we do not know: Sp Lisbon"
+  "next days: 49 games in the list, premier-league 7, primeira-liga 1. Names we do not know: Sp Lisbon"
  ],
  "full": "2026-12-29T17:22:21.630Z"
 }
