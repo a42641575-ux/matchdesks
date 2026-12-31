@@ -31,9 +31,9 @@
    "note": ""
   },
   "nba": {
-   "last": "2026-12-29",
-   "played": 490,
-   "left": 740,
+   "last": "2026-12-30",
+   "played": 496,
+   "left": 734,
    "note": ""
   },
   "nhl": {
@@ -49,61 +49,61 @@
    "note": ""
   },
   "big-ten": {
-   "last": "2026-12-29",
-   "played": 18,
-   "left": 162,
+   "last": "2026-12-30",
+   "played": 20,
+   "left": 160,
    "note": ""
   },
   "sec": {
-   "last": "2026-12-29",
+   "last": "2026-12-30",
    "played": 0,
    "left": 144,
    "note": ""
   },
   "acc": {
-   "last": "2026-12-29",
-   "played": 3,
-   "left": 159,
+   "last": "2026-12-30",
+   "played": 7,
+   "left": 155,
    "note": ""
   },
   "big-12": {
-   "last": "2026-12-29",
+   "last": "2026-12-30",
    "played": 0,
    "left": 144,
    "note": ""
   },
   "big-east": {
-   "last": "2026-12-29",
-   "played": 10,
-   "left": 100,
+   "last": "2026-12-30",
+   "played": 13,
+   "left": 97,
    "note": ""
   },
   "atlantic-10": {
-   "last": "2026-12-29",
-   "played": 0,
-   "left": 126,
+   "last": "2026-12-30",
+   "played": 7,
+   "left": 119,
    "note": ""
   },
   "mac": {
-   "last": "2026-12-29",
-   "played": 23,
-   "left": 109,
+   "last": "2026-12-30",
+   "played": 24,
+   "left": 108,
    "note": ""
   },
   "american": {
-   "last": "2026-12-29",
-   "played": 0,
-   "left": 117,
+   "last": "2026-12-30",
+   "played": 4,
+   "left": 113,
    "note": ""
   },
   "pac-12": {
-   "last": "2026-12-29",
+   "last": "2026-12-30",
    "played": 0,
    "left": 72,
    "note": ""
   },
   "mountain-west": {
-   "last": "2026-12-29",
+   "last": "2026-12-30",
    "played": 0,
    "left": 90,
    "note": ""
@@ -181,10 +181,10 @@
    "note": ""
   }
  },
- "built": "2026-12-31T11:14:55.133Z",
+ "built": "2026-12-31T17:17:59.599Z",
  "log": [
   "premier-league: 10 newer results from Wikipedia",
-  "premier-league: Spanish page: 180 results the same, 50 coming games with the hour",
+  "premier-league: Spanish page: 180 results the same, 60 coming games with the hour",
   "premier-league: 180 games, 200 left, last 2026-12-30",
   "la-liga: 0 newer results from Wikipedia",
   "la-liga: Spanish page: 171 results the same, not the same: Rayo Vallecano|Levante 2-1, there 2-0, 30 coming games with the hour",
@@ -217,20 +217,39 @@
   "serie-b: 190 games, 190 left, last 2026-12-27",
   "brasileirao: Spanish page: 0 results the same, 0 coming games with the hour",
   "brasileirao: 0 games, 380 left, last ",
-  "nba: 490 games, 740 left, last 2026-12-29",
+  "nba: 496 games, 734 left, last 2026-12-30",
   "nhl: 641 games, 703 left, last 2026-12-30",
   "nfl: 240 games, 32 left, last 2026-12-28",
-  "big-ten: 18 games, 162 left, last 2026-12-29",
-  "sec: 0 games, 144 left, last 2026-12-29",
-  "acc: 3 games, 159 left, last 2026-12-29",
-  "big-12: 0 games, 144 left, last 2026-12-29",
-  "big-east: 10 games, 100 left, last 2026-12-29",
-  "atlantic-10: 0 games, 126 left, last 2026-12-29",
-  "mac: 23 games, 109 left, last 2026-12-29",
-  "american: 0 games, 117 left, last 2026-12-29",
-  "pac-12: 0 games, 72 left, last 2026-12-29",
-  "mountain-west: 0 games, 90 left, last 2026-12-29",
+  "big-ten: 20 games, 160 left, last 2026-12-30",
+  "sec: 0 games, 144 left, last 2026-12-30",
+  "acc: 7 games, 155 left, last 2026-12-30",
+  "big-12: 0 games, 144 left, last 2026-12-30",
+  "big-east: 13 games, 97 left, last 2026-12-30",
+  "atlantic-10: 7 games, 119 left, last 2026-12-30",
+  "mac: 24 games, 108 left, last 2026-12-30",
+  "american: 4 games, 113 left, last 2026-12-30",
+  "pac-12: 0 games, 72 left, last 2026-12-30",
+  "mountain-west: 0 games, 90 left, last 2026-12-30",
+  "premier-league: squads of 20 clubs, moves summer 1067",
+  "la-liga: squads of 20 clubs, moves summer 392",
+  "serie-a: squads of 20 clubs, moves summer 715",
+  "bundesliga: squads of 18 clubs, moves summer 419",
+  "ligue-1: squads of 18 clubs, moves summer 431",
+  "eredivisie: squads of 18 clubs, moves summer 439",
+  "primeira-liga: squads of 18 clubs, moves summer 270",
+  "premier-league: 19 of 20 season pages and the page of the league, exact hour for 121 of 200 coming games, 64 with one page only, 1 not the same: arsenal|liverpool 02-07T16:00, both clubs 02-07T16:30",
+  "la-liga: 20 of 20 season pages and the page of the league, exact hour for 30 of 208 coming games, 0 with one page only",
+  "serie-a: 13 of 20 season pages and the page of the league, exact hour for 31 of 220 coming games, 29 with one page only",
+  "bundesliga: 18 of 18 season pages and the page of the league, exact hour for 49 of 180 coming games, 28 with one page only",
+  "ligue-1: 8 of 18 season pages and the page of the league, exact hour for 14 of 180 coming games, 21 with one page only",
+  "eredivisie: 8 of 18 season pages and the page of the league, exact hour for 0 of 155 coming games, 20 with one page only",
+  "primeira-liga: 4 of 18 season pages and the page of the league, exact hour for 4 of 164 coming games, 5 with one page only",
+  "championship: 23 of 24 season pages and the page of the league, exact hour for 110 of 264 coming games, 100 with one page only",
+  "league-one: 24 of 24 season pages, exact hour for 75 of 296 coming games, 115 with one page only",
+  "league-two: 24 of 24 season pages, exact hour for 89 of 290 coming games, 75 with one page only",
+  "segunda: 2 of 22 season pages and the page of the league, exact hour for 33 of 252 coming games, 0 with one page only",
+  "serie-b: 3 of 20 season pages and the page of the league, exact hour for 0 of 190 coming games, 0 with one page only",
   "next days: 49 games in the list, none of them still to come. Names we do not know: Sp Lisbon"
  ],
- "full": "2026-12-30T17:05:36.681Z"
+ "full": "2026-12-31T17:17:59.599Z"
 }
