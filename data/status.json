@@ -134,20 +134,20 @@
   },
   "championship": {
    "last": "2027-01-01",
-   "played": 299,
-   "left": 253,
+   "played": 300,
+   "left": 252,
    "note": ""
   },
   "league-one": {
-   "last": "2026-12-29",
-   "played": 256,
-   "left": 296,
+   "last": "2026-01-01",
+   "played": 265,
+   "left": 287,
    "note": ""
   },
   "league-two": {
-   "last": "2026-12-29",
-   "played": 262,
-   "left": 290,
+   "last": "2027-01-01",
+   "played": 270,
+   "left": 282,
    "note": ""
   },
   "segunda": {
@@ -181,7 +181,7 @@
    "note": ""
   }
  },
- "built": "2027-01-01T17:32:34.399Z",
+ "built": "2027-01-01T20:00:47.772Z",
  "log": [
   "premier-league: 10 newer results from Wikipedia",
   "premier-league: Spanish page: 180 results the same, 60 coming games with the hour",
@@ -205,9 +205,9 @@
   "botola: 76 games, 164 left, last 2026-12-21",
   "tunisia: 95 games, 145 left, last 2026-12-27",
   "championship: Spanish page: 288 results the same, 12 coming games with the hour",
-  "championship: 299 games, 253 left, last 2027-01-01",
-  "league-one: 256 games, 296 left, last 2026-12-29",
-  "league-two: 262 games, 290 left, last 2026-12-29",
+  "championship: 300 games, 252 left, last 2027-01-01",
+  "league-one: 265 games, 287 left, last 2026-01-01",
+  "league-two: 270 games, 282 left, last 2027-01-01",
   "champions-league: 108 games, 36 left, last 2026-12-09",
   "europa-league: 108 games, 36 left, last 2026-12-10",
   "segunda: Spanish page: 207 results the same, 33 coming games with the hour",
@@ -230,26 +230,7 @@
   "american: 6 games, 111 left, last 2026-12-31",
   "pac-12: 0 games, 72 left, last 2026-12-31",
   "mountain-west: 0 games, 90 left, last 2026-12-31",
-  "premier-league: squads of 20 clubs, moves summer 1067",
-  "la-liga: squads of 20 clubs, moves summer 392",
-  "serie-a: squads of 20 clubs, moves summer 715",
-  "bundesliga: squads of 18 clubs, moves summer 416",
-  "ligue-1: squads of 18 clubs, moves summer 431",
-  "eredivisie: squads of 18 clubs, moves summer 439",
-  "primeira-liga: squads of 18 clubs, moves summer 270",
-  "premier-league: 19 of 20 season pages and the page of the league, exact hour for 121 of 200 coming games, 64 with one page only, 1 not the same: arsenal|liverpool 02-07T16:00, both clubs 02-07T16:30",
-  "la-liga: 20 of 20 season pages and the page of the league, exact hour for 30 of 208 coming games, 0 with one page only",
-  "serie-a: 13 of 20 season pages and the page of the league, exact hour for 31 of 220 coming games, 29 with one page only",
-  "bundesliga: 18 of 18 season pages and the page of the league, exact hour for 49 of 180 coming games, 28 with one page only",
-  "ligue-1: 8 of 18 season pages and the page of the league, exact hour for 14 of 180 coming games, 21 with one page only",
-  "eredivisie: 8 of 18 season pages and the page of the league, exact hour for 0 of 155 coming games, 20 with one page only",
-  "primeira-liga: 4 of 18 season pages and the page of the league, exact hour for 4 of 164 coming games, 5 with one page only",
-  "championship: 23 of 24 season pages and the page of the league, exact hour for 99 of 253 coming games, 100 with one page only",
-  "league-one: 24 of 24 season pages, exact hour for 78 of 296 coming games, 113 with one page only",
-  "league-two: 24 of 24 season pages, exact hour for 88 of 290 coming games, 76 with one page only",
-  "segunda: 2 of 22 season pages and the page of the league, exact hour for 33 of 252 coming games, 0 with one page only",
-  "serie-b: 2 of 20 season pages and the page of the league, exact hour for 0 of 190 coming games, 0 with one page only",
-  "next days: 90 games in the list, premier-league 10, championship 1, league-one 12, league-two 12, ligue-1 9, serie-a 10, primeira-liga 3, la-liga 10, segunda 10. Names we do not know: Sp Lisbon, Celta B. Not the same as Wikipedia: blackpool|doncaster-rovers 2027-01-01T15:10Z / 2027-01-01T15:00Z"
+  "next days: 90 games in the list, premier-league 10, league-one 3, league-two 4, ligue-1 9, serie-a 10, primeira-liga 3, la-liga 10, segunda 10. Names we do not know: Sp Lisbon, Celta B"
  ],
  "full": "2027-01-01T17:32:34.399Z"
 }
