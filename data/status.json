@@ -37,15 +37,15 @@
    "note": ""
   },
   "nhl": {
-   "last": "2026-12-30",
-   "played": 641,
-   "left": 703,
+   "last": "2026-12-31",
+   "played": 649,
+   "left": 695,
    "note": ""
   },
   "nfl": {
-   "last": "2026-12-28",
-   "played": 240,
-   "left": 32,
+   "last": "2026-12-31",
+   "played": 241,
+   "left": 31,
    "note": ""
   },
   "big-ten": {
@@ -181,7 +181,7 @@
    "note": ""
   }
  },
- "built": "2027-01-01T01:56:34.344Z",
+ "built": "2027-01-01T11:24:24.460Z",
  "log": [
   "premier-league: 10 newer results from Wikipedia",
   "premier-league: Spanish page: 180 results the same, 60 coming games with the hour",
@@ -218,8 +218,8 @@
   "brasileirao: Spanish page: 0 results the same, 0 coming games with the hour",
   "brasileirao: 0 games, 380 left, last ",
   "nba: 496 games, 734 left, last 2026-12-30",
-  "nhl: 641 games, 703 left, last 2026-12-30",
-  "nfl: 240 games, 32 left, last 2026-12-28",
+  "nhl: 649 games, 695 left, last 2026-12-31",
+  "nfl: 241 games, 31 left, last 2026-12-31",
   "big-ten: 20 games, 160 left, last 2026-12-30",
   "sec: 0 games, 144 left, last 2026-12-30",
   "acc: 7 games, 155 left, last 2026-12-30",
