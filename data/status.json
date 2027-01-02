@@ -1,9 +1,9 @@
 {
  "leagues": {
   "premier-league": {
-   "last": "2026-12-30",
-   "played": 180,
-   "left": 200,
+   "last": "2027-01-01",
+   "played": 181,
+   "left": 199,
    "note": ""
   },
   "la-liga": {
@@ -139,7 +139,7 @@
    "note": ""
   },
   "league-one": {
-   "last": "2026-01-01",
+   "last": "2027-01-01",
    "played": 265,
    "left": 287,
    "note": ""
@@ -181,11 +181,11 @@
    "note": ""
   }
  },
- "built": "2027-01-01T20:00:47.772Z",
+ "built": "2027-01-02T02:01:56.427Z",
  "log": [
-  "premier-league: 10 newer results from Wikipedia",
-  "premier-league: Spanish page: 180 results the same, 60 coming games with the hour",
-  "premier-league: 180 games, 200 left, last 2026-12-30",
+  "premier-league: 11 newer results from Wikipedia",
+  "premier-league: Spanish page: 181 results the same, 59 coming games with the hour",
+  "premier-league: 181 games, 199 left, last 2027-01-01",
   "la-liga: 0 newer results from Wikipedia",
   "la-liga: Spanish page: 171 results the same, not the same: Rayo Vallecano|Levante 2-1, there 2-0, 30 coming games with the hour",
   "la-liga: 172 games, 208 left, last 2026-12-21",
@@ -196,17 +196,17 @@
   "bundesliga: Spanish page: 126 results the same, 45 coming games with the hour",
   "bundesliga: 126 games, 180 left, last 2026-12-20",
   "ligue-1: 0 newer results from Wikipedia",
-  "ligue-1: Spanish page: 125 results the same, 10 coming games with the hour",
+  "ligue-1: Spanish page: 125 results the same, 37 coming games with the hour",
   "ligue-1: 126 games, 180 left, last 2026-12-13",
   "eredivisie: Spanish page: 151 results the same, 0 coming games with the hour",
   "eredivisie: 151 games, 155 left, last 2026-12-20",
-  "primeira-liga: Spanish page: 141 results the same, 4 coming games with the hour",
+  "primeira-liga: Spanish page: 141 results the same, 30 coming games with the hour",
   "primeira-liga: 142 games, 164 left, last 2026-12-30",
   "botola: 76 games, 164 left, last 2026-12-21",
   "tunisia: 95 games, 145 left, last 2026-12-27",
-  "championship: Spanish page: 288 results the same, 12 coming games with the hour",
+  "championship: Spanish page: 300 results the same, 48 coming games with the hour",
   "championship: 300 games, 252 left, last 2027-01-01",
-  "league-one: 265 games, 287 left, last 2026-01-01",
+  "league-one: 265 games, 287 left, last 2027-01-01",
   "league-two: 270 games, 282 left, last 2027-01-01",
   "champions-league: 108 games, 36 left, last 2026-12-09",
   "europa-league: 108 games, 36 left, last 2026-12-10",
@@ -230,7 +230,7 @@
   "american: 6 games, 111 left, last 2026-12-31",
   "pac-12: 0 games, 72 left, last 2026-12-31",
   "mountain-west: 0 games, 90 left, last 2026-12-31",
-  "next days: 90 games in the list, premier-league 10, league-one 3, league-two 4, ligue-1 9, serie-a 10, primeira-liga 3, la-liga 10, segunda 10. Names we do not know: Sp Lisbon, Celta B"
+  "next days: 90 games in the list, premier-league 9, league-one 3, league-two 4, ligue-1 9, serie-a 10, primeira-liga 3, la-liga 10, segunda 10. Names we do not know: Sp Lisbon, Celta B"
  ],
  "full": "2027-01-01T17:32:34.399Z"
 }
